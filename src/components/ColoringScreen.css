@@ -1,0 +1,470 @@
+/* removed global var usage for brush width */
+.coloring-screen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  /* Background image will be set via inline styles */
+}
+
+/* Fırça kaydırma alanı */
+.brush-scroll-area {
+  position: fixed;
+  right: 0;
+  top: 0;
+  width: 200px;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  z-index: 25;
+  pointer-events: none;
+}
+
+.brush-scroll-area::-webkit-scrollbar {
+  width: 8px;
+}
+
+.brush-scroll-area::-webkit-scrollbar-track {
+  background: rgba(0,0,0,0.1);
+  border-radius: 4px;
+}
+
+.brush-scroll-area::-webkit-scrollbar-thumb {
+  background: rgba(0,0,0,0.3);
+  border-radius: 4px;
+}
+
+.brush-scroll-area::-webkit-scrollbar-thumb:hover {
+  background: rgba(0,0,0,0.5);
+}
+
+/* Removed grass effect for cleaner look */
+
+/* Removed small flowers for cleaner look */
+
+/* Header - Sadece butonlar */
+/* Coloring sayfasında header kullanılmıyor */
+
+.back-btn, .reset-btn {
+  background: rgba(139, 69, 19, 0.9);
+  color: white;
+  border: 3px solid #8B4513;
+  padding: 12px 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+}
+
+.back-btn:hover, .reset-btn:hover, .reset-btn-bottom:hover {
+  background: rgba(160, 82, 45, 0.95);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Reset Button Container - Sol altta */
+/* Coloring sayfasında reset butonu kullanılmıyor */
+
+.reset-btn-bottom {
+  background: rgba(139, 69, 19, 0.9);
+  color: white;
+  border: 3px solid #8B4513;
+  padding: 12px 20px;
+  border-radius: 15px;
+  cursor: pointer;
+  font-size: 1em;
+  font-weight: bold;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(5px);
+}
+
+/* Main Content */
+.coloring-main {
+  width: 100%;
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  position: relative;
+  z-index: 2;
+  margin: 0;
+}
+
+/* Frame Container - Decorative frame wrapper */
+.frame-container {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100vw;
+  height: 100vh;
+  margin: 0;
+  background: transparent;
+}
+
+.decorative-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+}
+
+/* Canvas Container - Inside the frame */
+.canvas-container {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: transparent;
+  width: 100%;
+  height: 100vh; /* Ekran ortasında konumlandır */
+  z-index: 2;
+}
+
+/* Cicek2 için özel ortalama */
+.canvas-container.cicek2-centered {
+  top: 0;
+  left: 0;
+  transform: none;
+}
+
+.coloring-canvas {
+  /* Daha büyük ama ekranda güzel görünen boyutlar */
+  width: min(95vw, 1700px);
+  height: min(92vh, 1000px);
+  max-width: 95vw;
+  max-height: 92vh;
+  border-radius: 32px; /* Kenarlar daha kavisli */
+  overflow: hidden; /* İçeriği kavise göre kırp */
+  background: transparent; /* Arka planı kaldır - tuval şeffaf */
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+  transition: all 0.3s ease;
+  object-fit: contain;
+  touch-action: none;
+}
+
+/* Cicek2 için özel boyutlar */
+.coloring-canvas.cicek2-optimized {
+  width: min(96vw, 1800px);
+  height: min(96vh, 1100px);
+  max-width: 98vw;
+  max-height: 98vh;
+  border-radius: 32px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+  margin: 0 auto;
+}
+
+/* Loading Overlay */
+.loading-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(255, 255, 255, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 20px;
+  z-index: 5;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 5px solid #f3f3f3;
+  border-top: 5px solid #FF6B9D;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 15px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.loading-overlay p {
+  color: #666;
+  font-size: 1.1em;
+  font-weight: bold;
+  margin: 0;
+}
+
+/* Color Brushes Container - Right side vertical layout, scrollable */
+.color-brushes-container {
+  position: relative;
+  right: -30px;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  padding: 50px 2px 50px 2px; /* Üst ve alt padding */
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  min-height: 300vh; /* Fırça alanı uzun */
+  z-index: 30;
+  backdrop-filter: none;
+  width: 190px;
+  pointer-events: all;
+}
+
+.color-brush {
+  width: 150px;
+  height: 140px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: -5px 0;
+  transform-origin: center;
+}
+
+.color-brush:hover {
+  transform: scale(1.15);
+  z-index: 2;
+  filter: drop-shadow(4px 4px 12px rgba(0, 0, 0, 0.5));
+}
+
+.color-brush.selected {
+  transform: scale(1.3);
+  z-index: 3;
+  filter: drop-shadow(6px 6px 16px rgba(0, 0, 0, 0.6));
+}
+
+.brush-wrapper {
+  position: relative;
+  width: 135px;
+  height: 135px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brush-image {
+  width: 130px;
+  height: 130px;
+  object-fit: contain;
+  transition: all 0.3s ease;
+  filter: drop-shadow(2px 2px 8px rgba(0, 0, 0, 0.4));
+}
+
+.brush-svg-icon {
+  font-size: 28px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Renk dairesi kaldırıldı */
+
+/* Removed pencil float animation for cleaner look */
+
+/* Mobile Responsive */
+@media (max-width: 1024px) {
+  .coloring-main {
+    padding: 8px 5px 8px 5px;
+  }
+  
+  .frame-container {
+    width: 100%;
+    height: 98%;
+    max-width: 2800px;
+    max-height: 1600px;
+  }
+  
+  .canvas-container {
+    width: 80%;
+    height: 94%;
+  }
+  
+  .color-brushes-container {
+    position: fixed;
+    right: -25px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    max-height: 75vh;
+    width: 140px;
+    padding: 4px 2px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    gap: 0px;
+  }
+  
+  .color-brush {
+    width: 120px;
+    height: 110px;
+    margin: -3px 0;
+  }
+  
+  .brush-wrapper {
+    width: 100px;
+    height: 100px;
+  }
+  
+  .brush-image {
+    width: 95px;
+    height: 95px;
+  }
+  
+  .brush-svg-icon {
+    font-size: 32px;
+  }
+  
+  .brush-tip-color {
+    width: 10px;
+    height: 10px;
+    bottom: 2px;
+  }
+}
+
+@media (max-width: 768px) {
+  .back-btn, .reset-btn {
+    padding: 8px 12px;
+    font-size: 0.9em;
+  }
+  
+  .frame-container {
+    width: 100%;
+    height: 96%;
+    max-width: 2000px;
+    max-height: 1400px;
+  }
+  
+  .canvas-container {
+    width: 75%;
+    height: 93%;
+  }
+  
+  .color-brushes-container {
+    position: fixed;
+    right: -20px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    max-height: 70vh;
+    width: 125px;
+    padding: 3px 1px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    gap: 0px;
+  }
+  
+  .color-brush {
+    width: 110px;
+    height: 100px;
+    margin: -4px 0;
+  }
+  
+  .brush-wrapper {
+    width: 85px;
+    height: 85px;
+  }
+  
+  .brush-image {
+    width: 80px;
+    height: 80px;
+  }
+  
+  .brush-svg-icon {
+    font-size: 24px;
+  }
+  
+  .brush-tip-color {
+    width: 8px;
+    height: 8px;
+    bottom: 1px;
+  }
+}
+
+@media (max-width: 480px) {
+  .back-btn, .reset-btn {
+    padding: 6px 8px;
+    font-size: 0.8em;
+  }
+  
+  .frame-container {
+    width: 100%;
+    height: 94%;
+    max-width: 1600px;
+    max-height: 1000px;
+  }
+  
+  .canvas-container {
+    width: 70%;
+    height: 96%;
+  }
+  
+  .color-brushes-container {
+    position: fixed;
+    right: -15px;
+    top: 50%;
+    transform: translateY(-50%);
+    flex-direction: column;
+    max-height: 65vh;
+    width: 115px;
+    padding: 2px 1px;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+    gap: 0px;
+  }
+  
+  .color-brush {
+    width: 100px;
+    height: 90px;
+    margin: -5px 0;
+  }
+  
+  .brush-wrapper {
+    width: 70px;
+    height: 70px;
+  }
+  
+  .brush-image {
+    width: 65px;
+    height: 65px;
+  }
+  
+  .brush-svg-icon {
+    font-size: 20px;
+  }
+  
+  .brush-tip-color {
+    width: 6px;
+    height: 6px;
+    bottom: 1px;
+  }
+}
