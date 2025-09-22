@@ -5,6 +5,81 @@
   font-family: 'Comic Sans MS', cursive, sans-serif;
 }
 
+.settings-fab {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  border: none;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  cursor: pointer;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-fab img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.settings-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.settings-modal {
+  width: 360px;
+  max-width: 90vw;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+  overflow: hidden;
+}
+
+.settings-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: linear-gradient(90deg,#9b4dff,#ff6b9d);
+  color: #fff;
+}
+
+.settings-close {
+  border: none;
+  background: rgba(255,255,255,0.25);
+  color: #fff;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.settings-modal-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 /* Background Scene */
 .background-scene {
   position: absolute;
@@ -15,12 +90,61 @@
   pointer-events: none;
   z-index: 1;
 }
+/* Balloons bottom-left */
+.balloons {
+  position: absolute;
+  left: 24px;
+  bottom: 16px;
+  width: 200px;
+  height: 200px;
+  display: block;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.balloon {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  object-fit: contain;
+  filter: saturate(1.15) contrast(1.06) drop-shadow(0 4px 10px rgba(0,0,0,0.25));
+  transform-origin: bottom center;
+  animation: sway 3.5s ease-in-out infinite;
+}
+
+/* Bouquet layout */
+.balloon.bq-0 { left: 20px;  bottom: 80px; animation-delay: .1s; }
+.balloon.bq-1 { left: 60px;  bottom: 105px; animation-delay: .3s; }
+.balloon.bq-2 { left: 100px; bottom: 85px; animation-delay: .5s; }
+.balloon.bq-3 { left: 40px;  bottom: 130px; animation-delay: .7s; }
+.balloon.bq-4 { left: 85px;  bottom: 135px; animation-delay: .9s; }
+.balloon.bq-5 { left: 130px; bottom: 110px; animation-delay: 1.1s; }
+
+/* Strings */
+.balloons::after {
+  content: '';
+  position: absolute;
+  left: 70px;
+  bottom: 18px;
+  width: 60px;
+  height: 80px;
+  background: conic-gradient(from 180deg, transparent 0 20%, rgba(0,0,0,0.12) 20% 22%, transparent 22% 40%, rgba(0,0,0,0.12) 40% 42%, transparent 42% 60%, rgba(0,0,0,0.12) 60% 62%, transparent 62% 80%, rgba(0,0,0,0.12) 80% 82%, transparent 82%);
+  mask: radial-gradient(60px 40px at 50% 0%, #000 55%, transparent 56%), linear-gradient(#000, #000);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  opacity: 0.6;
+}
+
+@keyframes sway {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-6px) rotate(2deg); }
+}
 
 
 .sun-container {
   position: absolute;
   top: 5%;
-  left: 5%;
+  left: 2%;
   width: 80px;
   height: 80px;
 }
@@ -95,14 +219,93 @@
   overflow: hidden;
 }
 
+/* Butterflies Layer */
+.butterflies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  overflow: hidden;
+}
+
+/* Floating balloons from bottom */
+.balloons-float {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  overflow: hidden;
+}
+
+.balloon-float {
+  position: absolute;
+  bottom: -15vh;
+  width: 110px;
+  height: 110px;
+  object-fit: contain;
+  filter: saturate(1.15) contrast(1.06) drop-shadow(0 6px 14px rgba(0,0,0,0.25));
+  animation: rise 12s linear infinite;
+}
+
+.bf-1 { left: 18%; animation-delay: 0s; }
+.bf-2 { left: 68%; animation-delay: 10s; }
+
+@keyframes rise {
+  0% { transform: translateY(0) scale(0.9) rotate(-2deg); opacity: 0; }
+  10% { opacity: 1; }
+  50% { transform: translateY(-50vh) scale(1) rotate(2deg); }
+  100% { transform: translateY(-110vh) scale(1.05) rotate(-1deg); opacity: 0; }
+}
+
+.butterfly {
+  position: absolute;
+  font-size: 22px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.25));
+  animation: flyAcross 20s linear infinite;
+  opacity: 0.95;
+}
+
+.butterfly-inner {
+  display: inline-block;
+  animation: flap 1.4s ease-in-out infinite;
+}
+
+@keyframes flap {
+  0%, 100% { transform: scale(1) rotate(0deg); }
+  50% { transform: scale(1.1) rotate(4deg); }
+}
+
+@keyframes flyAcross {
+  0% {
+    transform: translate(-10vw, 10vh);
+  }
+  25% {
+    transform: translate(20vw, 0vh);
+  }
+  50% {
+    transform: translate(50vw, 15vh);
+  }
+  75% {
+    transform: translate(80vw, -5vh);
+  }
+  100% {
+    transform: translate(110vw, 8vh);
+  }
+}
+
+/* Variants with staggered delays and sizes */
+.b-1 { top: 20%; left: -10%; animation-delay: 0s, 0s; font-size: 26px; filter: hue-rotate(0deg) saturate(1.2); }
+.b-2 { top: 45%; left: -20%; animation-delay: 7s, .2s; font-size: 30px; filter: hue-rotate(40deg) saturate(1.4); }
+.b-3 { top: 10%; left: -15%; animation-delay: 14s, .1s; font-size: 24px; filter: hue-rotate(250deg) saturate(1.3); }
+
 .falling-leaf {
   position: absolute;
   top: -100px;
   width: 25px;
   height: 25px;
   object-fit: contain;
-  opacity: 0.9;
-  filter: hue-rotate(30deg) saturate(1.8) brightness(1.3);
+  opacity: 1;
+  filter: hue-rotate(30deg) saturate(2.6) brightness(1.35) contrast(1.12) drop-shadow(0 2px 4px rgba(0,0,0,0.25));
 }
 
 @keyframes simpleFall {
@@ -111,10 +314,10 @@
     opacity: 0;
   }
   10% {
-    opacity: 0.9;
+    opacity: 1;
   }
   90% {
-    opacity: 0.7;
+    opacity: 0.95;
   }
   100% {
     transform: translateY(calc(100vh + 100px)) rotate(360deg);
@@ -123,11 +326,11 @@
 }
 
 /* 5 farklı yaprak türü için basit düşme animasyonu - canlı renkler */
-.leaf-1 { animation: simpleFall 8s infinite linear; animation-delay: 0s; filter: hue-rotate(0deg) saturate(2.0) brightness(1.4); }
-.leaf-2 { animation: simpleFall 10s infinite linear; animation-delay: 2s; filter: hue-rotate(25deg) saturate(2.2) brightness(1.5); }
-.leaf-3 { animation: simpleFall 9s infinite linear; animation-delay: 4s; filter: hue-rotate(50deg) saturate(2.1) brightness(1.3); }
-.leaf-4 { animation: simpleFall 11s infinite linear; animation-delay: 1s; filter: hue-rotate(15deg) saturate(1.9) brightness(1.4); }
-.leaf-5 { animation: simpleFall 7s infinite linear; animation-delay: 3s; filter: hue-rotate(35deg) saturate(2.3) brightness(1.6); }
+.leaf-1 { animation: simpleFall 8s infinite linear; animation-delay: 0s; filter: hue-rotate(0deg) saturate(3.0) brightness(1.45) contrast(1.12); }
+.leaf-2 { animation: simpleFall 10s infinite linear; animation-delay: 2s; filter: hue-rotate(25deg) saturate(3.2) brightness(1.5) contrast(1.12); }
+.leaf-3 { animation: simpleFall 9s infinite linear; animation-delay: 4s; filter: hue-rotate(50deg) saturate(3.1) brightness(1.38) contrast(1.12); }
+.leaf-4 { animation: simpleFall 11s infinite linear; animation-delay: 1s; filter: hue-rotate(15deg) saturate(2.9) brightness(1.45) contrast(1.12); }
+.leaf-5 { animation: simpleFall 7s infinite linear; animation-delay: 3s; filter: hue-rotate(35deg) saturate(3.3) brightness(1.55) contrast(1.12); }
 
 /* Karakter Animasyonları */
 @keyframes characterIdle {
@@ -198,34 +401,63 @@
 }
 
 .speech-bubble {
-  background: #FFE4B5;
-  border: 3px solid #FFD700;
-  border-radius: 20px;
-  padding: 10px 15px;
-  font-size: 1rem;
-  font-weight: bold;
-  color: #8B4513;
-  position: relative;
-  white-space: nowrap;
+  position: absolute;
+  left: -30%;
+  bottom: 55%;
+  transform: rotate(-5deg);
+  width: 200px;
+  max-width: 28vw;
+  pointer-events: none;
+  z-index: 3;
+  animation: bubbleFloat 4s ease-in-out infinite;
 }
 
-.speech-bubble::after {
-  content: '';
+.bubble-img {
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: saturate(1.15) contrast(1.06) drop-shadow(0 6px 14px rgba(0,0,0,0.25));
+}
+
+.bubble-text {
   position: absolute;
-  bottom: -10px;
+  top: 38%;
   left: 50%;
-  transform: translateX(-50%);
-  width: 0;
-  height: 0;
-  border-left: 10px solid transparent;
-  border-right: 10px solid transparent;
-  border-top: 10px solid #FFD700;
+  transform: translate(-50%, -50%);
+  width: 80%;
+  text-align: center;
+  font-weight: 900;
+  color: #000;
+  font-size: clamp(14px, 2.4vw, 22px);
+  letter-spacing: 0.5px;
+  line-height: 1.1;
+  text-shadow: 0 2px 3px rgba(0,0,0,0.2);
+  z-index: 1;
 }
 
 @keyframes bounce {
   0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
   40% { transform: translateY(-10px); }
   60% { transform: translateY(-5px); }
+}
+
+@keyframes bubbleFloat {
+  0%, 100% { 
+    transform: rotate(-5deg) translateY(0px) scale(1);
+    opacity: 0.95;
+  }
+  25% { 
+    transform: rotate(-3deg) translateY(-8px) scale(1.02);
+    opacity: 1;
+  }
+  50% { 
+    transform: rotate(-6deg) translateY(-12px) scale(1.01);
+    opacity: 0.98;
+  }
+  75% { 
+    transform: rotate(-4deg) translateY(-6px) scale(1.03);
+    opacity: 1;
+  }
 }
 
 @keyframes wave {
@@ -253,6 +485,7 @@
   justify-content: flex-start;
   align-items: flex-end;
   padding-left: 20px;
+  transform: translateX(100px);
 }
 
 .character-container {
@@ -270,7 +503,7 @@
   width: auto;
   height: auto;
   object-fit: contain;
-  filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
+  filter: saturate(1.1) contrast(1.05) drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2));
   transition: all 0.3s ease;
   object-position: bottom;
   animation: characterIdle 3s ease-in-out infinite;
@@ -292,6 +525,7 @@
   justify-content: center;
   align-items: center;
   padding: 20px;
+  transform: translateX(60px);
 }
 
 /* 4 Square Buttons Grid */
@@ -421,6 +655,13 @@
     align-items: center;
   }
   
+  .speech-bubble {
+    left: -25%;
+    bottom: 60%;
+    width: 170px;
+    max-width: 35vw;
+  }
+  
   .right-section {
     flex: none;
     width: 100%;
@@ -468,6 +709,13 @@
   .main-character {
     max-width: 60%;
     max-height: 25vh;
+  }
+  
+  .speech-bubble {
+    left: -20%;
+    bottom: 65%;
+    width: 150px;
+    max-width: 40vw;
   }
   
   .right-section {
@@ -527,6 +775,13 @@
   .main-character {
     max-width: 100%;
     max-height: 85vh;
+  }
+  
+  .speech-bubble {
+    left: -35%;
+    bottom: 50%;
+    width: 180px;
+    max-width: 30vw;
   }
   
   .right-section {

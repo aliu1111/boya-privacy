@@ -1,14 +1,29 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './HomeScreen.css';
 import characterImage from '../assets/character/character.png.png';
 import homeBackgroundImage from '../assets/homebackgorund/home.png.jpg';
+import bubbleImage from '../assets/homebackgorund/bulut.png.png';
 import leafImage from '../assets/homebackgorund/leaf.png.png';
 import greenTeaImage from '../assets/homebackgorund/green-tea.png.png';
 import mapleLeafImage from '../assets/homebackgorund/maple-leaf.png.png';
 import sunImage from '../assets/homebackgorund/sun.png.png';
+import settingsIcon from '../assets/button/icon_0_1.png';
+import SettingsModal from './SettingsModal';
+import homeMusic from '../assets/homeses/homeses.mp3';
+// Balonları dinamik çekmek için require.context
+const importAllBalloons = () => {
+  try {
+    const ctx = require.context('../assets/balon', false, /\.(png|jpe?g|webp)$/i);
+    return ctx.keys().map((k) => ctx(k));
+  } catch (e) {
+    return [];
+  }
+};
+const balloonImages = importAllBalloons();
 
-const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring }) => {
+const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStartFairyTaleColoring, onStartPuzzle, volume = 0.7, muted = false, onChangeVolume, onToggleMute }) => {
   const [hoveredButton, setHoveredButton] = useState(null);
+  const audioRef = useRef(null);
 
   // Farklı yaprak türleri
   const leafTypes = [
@@ -39,21 +54,41 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring }) => {
     },
     {
       id: 'button3',
-      name: 'Buton 3',
-      icon: '🏠',
+      name: 'Masal Boyama',
+      icon: '📖',
       color: '#98FB98',
-      description: 'Yakında!',
-      action: () => {}
+      description: 'Masal resimlerini boya!',
+      action: onStartFairyTaleColoring
     },
     {
       id: 'button4',
-      name: 'Buton 4',
-      icon: '⭐',
+      name: 'Puzzle',
+      icon: '🧩',
       color: '#FFD700',
-      description: 'Yakında!',
-      action: () => {}
+      description: 'Parçaları birleştir!',
+      action: onStartPuzzle
     }
   ];
+
+  const [showSettings, setShowSettings] = useState(false);
+
+  // Ev müziğini başlat/durdur ve sesini uygula
+  useEffect(() => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio(homeMusic);
+      audioRef.current.loop = true;
+    }
+    const audio = audioRef.current;
+    audio.volume = muted ? 0 : Math.min(1, Math.max(0, volume));
+    const tryPlay = async () => {
+      try { await audio.play(); } catch (_) { /* autoplay engellenirse sessiz geç */ }
+    };
+    tryPlay();
+    return () => {
+      // HomeScreen unmount olsa bile müzik sadece bu ekranda çalsın
+      try { audio.pause(); } catch {}
+    };
+  }, [volume, muted]);
 
   return (
     <div 
@@ -65,6 +100,10 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring }) => {
         backgroundRepeat: 'no-repeat'
       }}
     >
+      {/* Settings FAB */}
+      <button className="settings-fab" onClick={() => setShowSettings(true)} title="Ayarlar">
+        <img src={settingsIcon} alt="Ayarlar" />
+      </button>
       {/* Background Scene */}
       <div className="background-scene">
         <div className="sun-container">
@@ -87,6 +126,7 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring }) => {
             />
           ))}
         </div>
+
       </div>
 
       {/* Main Content */}
@@ -103,6 +143,11 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring }) => {
                 alt="Boyama Karakteri" 
                 className="main-character"
               />
+              {/* Konuşma Bulutu */}
+              <div className="speech-bubble" aria-label="karşılama">
+                <img src={bubbleImage} alt="Konuşma Bulutu" className="bubble-img" />
+                <div className="bubble-text">Boyama oyununa hoş geldin!</div>
+              </div>
             </div>
           </div>
           
@@ -129,6 +174,34 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring }) => {
           </div>
         </div>
       </div>
+
+      {/* Floating balloons from bottom to top, occasionally */}
+      {balloonImages.length > 0 && (
+        <div className="balloons-float" aria-hidden="true">
+          {Array.from({ length: Math.min(2, balloonImages.length) }).map((_, i) => (
+            <img key={i} src={balloonImages[i % balloonImages.length]} alt="Balon" className={`balloon-float bf-${i + 1}`} />
+          ))}
+        </div>
+      )}
+
+      {/* Animated Butterflies overlay (above content) */}
+      <div className="butterflies" aria-hidden="true">
+        {Array.from({ length: 2 }).map((_, i) => (
+          <span key={i} className={`butterfly b-${i + 1}`}>
+            <span className="butterfly-inner">🦋</span>
+          </span>
+        ))}
+      </div>
+
+      {showSettings && (
+        <SettingsModal 
+          onClose={() => setShowSettings(false)} 
+          volume={Math.round((muted ? 0 : volume) * 100)}
+          muted={muted}
+          onChangeVolume={(v) => onChangeVolume && onChangeVolume(v / 100)}
+          onToggleMute={(m) => onToggleMute && onToggleMute(m)}
+        />
+      )}
     </div>
   );
 };

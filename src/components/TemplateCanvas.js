@@ -243,9 +243,7 @@ const TemplateCanvas = ({ template, onBack }) => {
   return (
     <div className="template-canvas-container">
       <div className="template-header">
-        <button onClick={onBack} className="back-btn">
-          ← Geri Dön
-        </button>
+        <button onClick={onBack} className="back-btn">←</button>
         <h2>🎨 {template.name} Boyama</h2>
         <div className="template-actions">
           <button 

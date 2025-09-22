@@ -1,12 +1,25 @@
+import backIcon from '../assets/button/icon_1_0.png';
 import React, { useState, useRef, useEffect } from 'react';
 import './ColoringScreen.css';
-import cicekImage from '../assets/boyama/cicek1.png.jpg';
 import brushImage from '../assets/brush/brush.png.jpg';
 import backgroundImage from '../assets/background/background.png.jpg';
+import fairyTaleVoice from '../assets/seslendirme/masal boyama1.png.mp3';
 
-const ColoringScreen = ({ onBack }) => {
+// Dinamik varsayılan görsel: klasördeki ilk dosya
+const defaultImage = (() => {
+  try {
+    const ctx = require.context('../assets/boyama', false, /\.(png|jpe?g|webp)$/i);
+    const keys = ctx.keys();
+    return keys.length ? ctx(keys[0]) : '';
+  } catch (e) {
+    return '';
+  }
+})();
+
+const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false }) => {
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
+  const audioRef = useRef(null);
   const [selectedColor, setSelectedColor] = useState('#FF6B9D');
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const isFillingRef = useRef(false);
@@ -95,6 +108,8 @@ const ColoringScreen = ({ onBack }) => {
     const canvas = canvasRef.current;
     if (!canvas || !img) return;
     const ctx = canvas.getContext('2d');
+    // Kenar haleleri azaltmak için yeniden örneklemeyi kapat
+    ctx.imageSmoothingEnabled = false;
 
     // Ekrandaki gerçek boyutları kullan (CSS boyutu)
     const displayW = canvas.clientWidth || window.innerWidth;
@@ -109,10 +124,11 @@ const ColoringScreen = ({ onBack }) => {
     // Arkaplanı temizle (şeffaf bırak)
     ctx.clearRect(0, 0, displayW, displayH);
 
-    // Cicek görselleri için optimizasyon
-    const isFlower = /cicek/i.test(cicekImage);
-    const isCicek2 = /cicek2/i.test(cicekImage);
-    const paddingRatio = isFlower ? 0.0 : 0.06; // çiçeklerde maksimum alanı doldur
+    // Görsel adına göre küçük optimizasyonlar
+    const selectedImage = imageSrc || defaultImage;
+    const isFlower = /cicek/i.test(selectedImage);
+    const isCicek2 = /cicek2/i.test(selectedImage);
+    const paddingRatio = isFlower ? 0.0 : 0.01; // daha büyük görüntü için boşluk azaltıldı
     const availW = displayW * (1 - paddingRatio * 2);
     const availH = displayH * (1 - paddingRatio * 2);
     let scale = Math.min(availW / img.width, availH / img.height);
@@ -142,7 +158,14 @@ const ColoringScreen = ({ onBack }) => {
       setIsImageLoaded(true);
     };
 
-    img.src = cicekImage;
+    const src = imageSrc || defaultImage;
+    if (!src) {
+      // Yüklenecek görsel yoksa boş bırak
+      setIsImageLoaded(true);
+    } else {
+      setIsImageLoaded(false);
+      img.src = src;
+    }
 
     // Yeniden boyutlandırmada yeniden çiz
     const handleResize = () => {
@@ -150,7 +173,45 @@ const ColoringScreen = ({ onBack }) => {
     };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  }, [imageSrc]);
+
+  // Masal Boyama modu için ses: resim yüklenince başlat, çıkarken durdur
+  useEffect(() => {
+    if (!isFairyTale) {
+      // Masal modu değilse varsa sesi durdur
+      if (audioRef.current) {
+        try { audioRef.current.pause(); audioRef.current.currentTime = 0; } catch {}
+      }
+      return;
+    }
+
+    // Ses örneğini hazırla (bir kez)
+    if (!audioRef.current) {
+      audioRef.current = new Audio(fairyTaleVoice);
+    }
+
+    const tryPlay = async () => {
+      try {
+        if (audioRef.current) {
+          audioRef.current.currentTime = 0;
+          await audioRef.current.play();
+        }
+      } catch (err) {
+        // Autoplay engellenirse sessizce yok say
+        // Konsola fazla gürültü yapmayalım
+      }
+    };
+
+    if (isImageLoaded) {
+      tryPlay();
+    }
+
+    return () => {
+      if (audioRef.current) {
+        try { audioRef.current.pause(); audioRef.current.currentTime = 0; } catch {}
+      }
+    };
+  }, [isFairyTale, isImageLoaded]);
 
   // Hızlı scanline flood fill
   const floodFill = (startX, startY, newColor) => {
@@ -266,6 +327,8 @@ const ColoringScreen = ({ onBack }) => {
       const totalPixels = width * height;
       const stack = new Uint32Array(totalPixels);
       const visited = new Uint8Array(totalPixels);
+      const paintedMask = new Uint8Array(totalPixels);
+      const borderCandidates = new Set();
       let top = 0;
       let painted = 0;
       const startLinear2 = seedY * width + seedX;
@@ -284,16 +347,63 @@ const ColoringScreen = ({ onBack }) => {
         data[idx + 2] = newB;
         data[idx + 3] = 255;
         painted++;
+        paintedMask[p] = 1;
         
         const left = p - 1;
         const right = p + 1;
         const up = p - width;
         const down = p + width;
-        if (x > 0 && !visited[left]) { visited[left] = 1; stack[top++] = left; }
-        if (x < width - 1 && !visited[right]) { visited[right] = 1; stack[top++] = right; }
-        if (y > 0 && !visited[up]) { visited[up] = 1; stack[top++] = up; }
-        if (y < height - 1 && !visited[down]) { visited[down] = 1; stack[top++] = down; }
+        if (x > 0) {
+          if (!visited[left]) { visited[left] = 1; stack[top++] = left; }
+        }
+        if (x < width - 1) {
+          if (!visited[right]) { visited[right] = 1; stack[top++] = right; }
+        }
+        if (y > 0) {
+          if (!visited[up]) { visited[up] = 1; stack[top++] = up; }
+        }
+        if (y < height - 1) {
+          if (!visited[down]) { visited[down] = 1; stack[top++] = down; }
+        }
+
+        // Sınır yumuşatma için yakın beyaz piksel adayları topla
+        const pushIfCandidate = (q) => {
+          if (q < 0 || q >= totalPixels) return;
+          const qIdx = q * 4;
+          const rr = data[qIdx];
+          const gg = data[qIdx + 1];
+          const bb = data[qIdx + 2];
+          // Beyaz/çok açık gri ama siyah çizgi değilse
+          if (!(rr < 60 && gg < 60 && bb < 60)) {
+            if (rr > 235 && gg > 235 && bb > 235) borderCandidates.add(q);
+          }
+        };
+        // 8 komşu
+        if (x > 0) pushIfCandidate(left);
+        if (x < width - 1) pushIfCandidate(right);
+        if (y > 0) pushIfCandidate(up);
+        if (y < height - 1) pushIfCandidate(down);
+        if (x > 0 && y > 0) pushIfCandidate(p - 1 - width);
+        if (x < width - 1 && y > 0) pushIfCandidate(p + 1 - width);
+        if (x > 0 && y < height - 1) pushIfCandidate(p - 1 + width);
+        if (x < width - 1 && y < height - 1) pushIfCandidate(p + 1 + width);
       }
+
+      // Halo temizleme: aday beyaz komşuları da doldur
+      borderCandidates.forEach((q) => {
+        if (paintedMask[q]) return;
+        const qi = q * 4;
+        const rr = data[qi];
+        const gg = data[qi + 1];
+        const bb = data[qi + 2];
+        // siyah çizgi değil ve neredeyse beyazsa renkle
+        if (!(rr < 60 && gg < 60 && bb < 60) && rr > 235 && gg > 235 && bb > 235) {
+          data[qi] = newR;
+          data[qi + 1] = newG;
+          data[qi + 2] = newB;
+          data[qi + 3] = 255;
+        }
+      });
       return painted;
     };
 
@@ -345,7 +455,7 @@ const ColoringScreen = ({ onBack }) => {
     // Koordinatları canvas sınırları içinde tutun
     const clampedX = Math.max(0, Math.min(canvas.width - 1, x));
     const clampedY = Math.max(0, Math.min(canvas.height - 1, y));
-    
+
     // Anında boyama - loading göstergesi yok
     floodFill(clampedX, clampedY, selectedColor);
   };
@@ -365,18 +475,23 @@ const ColoringScreen = ({ onBack }) => {
         backgroundRepeat: 'no-repeat'
       }}
     >
-      {/* Bu sayfada geri ve sıfırla butonları kaldırıldı */}
+      {onBack && (
+        <button className="floating-back" onClick={onBack} title="Geri">
+          <img src={backIcon} alt="Geri" />
+        </button>
+      )}
+      {/* Bu sayfada üst araç çubuğu yok */}
 
       {/* Main Content */}
       <main className="coloring-main">
         {/* Frame Container */}
         <div className="frame-container">
-          <div className={`canvas-container ${cicekImage.includes('cicek2') ? 'cicek2-centered' : ''}`}>
+          <div className={`canvas-container ${(imageSrc || defaultImage).includes('cicek2') ? 'cicek2-centered' : ''}`}>
             <canvas
               ref={canvasRef}
               onClick={handleCanvasClick}
               onDoubleClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-              className={`coloring-canvas ${cicekImage.includes('cicek2') ? 'cicek2-optimized' : ''}`}
+              className={`coloring-canvas ${(imageSrc || defaultImage).includes('cicek2') ? 'cicek2-optimized' : ''}`}
               style={{ cursor: 'crosshair' }}
             />
             
