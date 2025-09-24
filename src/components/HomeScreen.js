@@ -9,7 +9,15 @@ import mapleLeafImage from '../assets/homebackgorund/maple-leaf.png.png';
 import sunImage from '../assets/homebackgorund/sun.png.png';
 import settingsIcon from '../assets/button/icon_0_1.png';
 import SettingsModal from './SettingsModal';
+// Yeni buton background resimleri
+import serbestBoyamaImage from '../assets/homebackgorund/serbest-boyama.png.jpg';
+import boyamaImage from '../assets/homebackgorund/boyama.png.jpg';
+import masalBoyamaImage from '../assets/homebackgorund/masal.boyama.jpg';
+import puzzleImage from '../assets/homebackgorund/puzzle.png.jpg';
 import homeMusic from '../assets/homeses/homeses.mp3';
+// Ses efektleri
+import enterSound from '../assets/giris cıkıs ses/giris.mp3';
+import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 // Balonları dinamik çekmek için require.context
 const importAllBalloons = () => {
   try {
@@ -24,6 +32,7 @@ const balloonImages = importAllBalloons();
 const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStartFairyTaleColoring, onStartPuzzle, volume = 0.7, muted = false, onChangeVolume, onToggleMute }) => {
   const [hoveredButton, setHoveredButton] = useState(null);
   const audioRef = useRef(null);
+  const [showFloatingBalloons, setShowFloatingBalloons] = useState(false);
 
   // Farklı yaprak türleri
   const leafTypes = [
@@ -42,7 +51,11 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       icon: '🎨',
       color: '#FF6B9D',
       description: 'Çiz ve boya!',
-      action: onStartFreeMode
+      backgroundImage: serbestBoyamaImage,
+      action: () => {
+        playEnterSound();
+        onStartFreeMode();
+      }
     },
     {
       id: 'button2',
@@ -50,7 +63,11 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       icon: '🌸',
       color: '#87CEEB',
       description: 'Çiçeği boya!',
-      action: onStartColoring
+      backgroundImage: boyamaImage,
+      action: () => {
+        playEnterSound();
+        onStartColoring();
+      }
     },
     {
       id: 'button3',
@@ -58,7 +75,11 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       icon: '📖',
       color: '#98FB98',
       description: 'Masal resimlerini boya!',
-      action: onStartFairyTaleColoring
+      backgroundImage: masalBoyamaImage,
+      action: () => {
+        playEnterSound();
+        onStartFairyTaleColoring();
+      }
     },
     {
       id: 'button4',
@@ -66,11 +87,30 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       icon: '🧩',
       color: '#FFD700',
       description: 'Parçaları birleştir!',
-      action: onStartPuzzle
+      backgroundImage: puzzleImage,
+      action: () => {
+        playEnterSound();
+        onStartPuzzle();
+      }
     }
   ];
 
   const [showSettings, setShowSettings] = useState(false);
+
+  // Ses efektleri için fonksiyonlar
+  const playEnterSound = () => {
+    if (muted) return;
+    const audio = new Audio(enterSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  const playExitSound = () => {
+    if (muted) return;
+    const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
 
   // Ev müziğini başlat/durdur ve sesini uygula
   useEffect(() => {
@@ -89,6 +129,32 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       try { audio.pause(); } catch {}
     };
   }, [volume, muted]);
+
+  // Balonların nadiren çıkması için rastgele zamanlayıcı
+  useEffect(() => {
+    let isMounted = true;
+    let timeoutId;
+    const scheduleNext = () => {
+      // 12-24 saniye arasında bekle, sonra 4-6 saniye göster
+      const waitMs = Math.floor(12000 + Math.random() * 12000);
+      timeoutId = setTimeout(() => {
+        if (!isMounted) return;
+        setShowFloatingBalloons(true);
+        const visibleMs = Math.floor(4000 + Math.random() * 2000);
+        const hideId = setTimeout(() => {
+          if (!isMounted) return;
+          setShowFloatingBalloons(false);
+          scheduleNext();
+        }, visibleMs);
+        return () => clearTimeout(hideId);
+      }, waitMs);
+    };
+    scheduleNext();
+    return () => {
+      isMounted = false;
+      if (timeoutId) clearTimeout(timeoutId);
+    };
+  }, []);
 
   return (
     <div 
@@ -158,12 +224,18 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
                 <button
                   key={gameType.id}
                   className={`square-btn ${hoveredButton === gameType.id ? 'hovered' : ''}`}
-                  style={{ backgroundColor: gameType.color }}
+                  style={{ 
+                    backgroundColor: gameType.color,
+                    backgroundImage: `url(${gameType.backgroundImage})`,
+                    backgroundSize: 'cover',
+                    backgroundPosition: 'center',
+                    backgroundRepeat: 'no-repeat'
+                  }}
                   onClick={gameType.action || (() => {})}
                   onMouseEnter={() => setHoveredButton(gameType.id)}
                   onMouseLeave={() => setHoveredButton(null)}
                 >
-                  <div className="square-icon">{gameType.icon}</div>
+                  <div className="shine-effect"></div>
                   <div className="square-text">
                     <h3>{gameType.name}</h3>
                     <p>{gameType.description}</p>
@@ -176,7 +248,7 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       </div>
 
       {/* Floating balloons from bottom to top, occasionally */}
-      {balloonImages.length > 0 && (
+      {balloonImages.length > 0 && showFloatingBalloons && (
         <div className="balloons-float" aria-hidden="true">
           {Array.from({ length: Math.min(2, balloonImages.length) }).map((_, i) => (
             <img key={i} src={balloonImages[i % balloonImages.length]} alt="Balon" className={`balloon-float bf-${i + 1}`} />

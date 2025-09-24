@@ -4,6 +4,8 @@ import './ColoringScreen.css';
 import brushImage from '../assets/brush/brush.png.jpg';
 import backgroundImage from '../assets/background/background.png.jpg';
 import fairyTaleVoice from '../assets/seslendirme/masal boyama1.png.mp3';
+// Ses efektleri
+import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 
 // Dinamik varsayılan görsel: klasördeki ilk dosya
 const defaultImage = (() => {
@@ -16,11 +18,25 @@ const defaultImage = (() => {
   }
 })();
 
-const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false }) => {
+const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, volume = 0.7 }) => {
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
   const audioRef = useRef(null);
   const [selectedColor, setSelectedColor] = useState('#FF6B9D');
+
+  // Çıkış sesi çalma fonksiyonu
+  const playExitSound = () => {
+    if (muted) return;
+    const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Geri butonu için ses efektli wrapper
+  const handleBack = () => {
+    playExitSound();
+    onBack();
+  };
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const isFillingRef = useRef(false);
   // İşlem göstergesi kaldırıldı - daha akıcı boyama için
@@ -476,7 +492,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false }) => {
       }}
     >
       {onBack && (
-        <button className="floating-back" onClick={onBack} title="Geri">
+        <button className="floating-back" onClick={handleBack} title="Geri">
           <img src={backIcon} alt="Geri" />
         </button>
       )}

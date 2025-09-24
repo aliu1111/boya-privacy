@@ -7,6 +7,7 @@ import ColoringSelect from './components/ColoringSelect';
 import './App.css';
 import PuzzleSelect from './components/PuzzleSelect';
 import PuzzleGame from './components/PuzzleGame';
+import LoadingTransition from './components/LoadingTransition';
 import elsaImage from './assets/masal boyama/masal boyama1.png.jpg';
 
 function App() {
@@ -18,9 +19,22 @@ function App() {
   const [masterVolume, setMasterVolume] = useState(0.7);
   const [isMuted, setIsMuted] = useState(false);
   const [selectedPuzzleImage, setSelectedPuzzleImage] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMessage, setLoadingMessage] = useState('');
+
+  // 🌈 Tatlı loading ile sayfa geçişi
+  const navigateWithLoading = (targetScreen, message, delay = 2000) => {
+    setIsLoading(true);
+    setLoadingMessage(message);
+    
+    setTimeout(() => {
+      setCurrentScreen(targetScreen);
+      setIsLoading(false);
+    }, delay);
+  };
 
   const handleStartFreeMode = () => {
-    setCurrentScreen('freemode');
+    navigateWithLoading('freemode', 'Serbest boyama hazırlanıyor...');
   };
 
   const handleSelectTemplate = (template) => {
@@ -38,12 +52,21 @@ function App() {
     setCustomColoringImages(null);
     setSelectedColoringImage(elsaImage);
     setIsFairyTaleMode(true);
-    setCurrentScreen('coloring');
+    navigateWithLoading('coloring', 'Masal boyama hazırlanıyor...');
   };
 
   const handlePickColoringImage = (imgSrc) => {
     setSelectedColoringImage(imgSrc);
-    setCurrentScreen('coloring');
+    navigateWithLoading('coloring', 'Boyama sayfası açılıyor...');
+  };
+
+  const handleStartPuzzle = () => {
+    setCurrentScreen('puzzle-select');
+  };
+
+  const handleStartPuzzleGame = (img) => {
+    setSelectedPuzzleImage(img);
+    navigateWithLoading('puzzle-game', 'Puzzle hazırlanıyor...');
   };
 
   const handleBackToHome = () => {
@@ -64,7 +87,7 @@ function App() {
             onSelectTemplate={handleSelectTemplate}
             onStartColoring={handleStartColoring}
             onStartFairyTaleColoring={handleStartFairyTaleColoring}
-            onStartPuzzle={() => setCurrentScreen('puzzle-select')}
+            onStartPuzzle={handleStartPuzzle}
             volume={masterVolume}
             muted={isMuted}
             onChangeVolume={setMasterVolume}
@@ -73,7 +96,11 @@ function App() {
         );
       case 'freemode':
         return (
-          <PaintingCanvas onBack={handleBackToHome} />
+          <PaintingCanvas 
+            onBack={handleBackToHome} 
+            muted={isMuted}
+            volume={masterVolume}
+          />
         );
       case 'template':
         return (
@@ -84,19 +111,41 @@ function App() {
         );
       case 'coloring-select':
         return (
-          <ColoringSelect onBack={handleBackToHome} onSelect={handlePickColoringImage} images={customColoringImages || undefined} />
+          <ColoringSelect 
+            onBack={handleBackToHome} 
+            onSelect={handlePickColoringImage} 
+            images={customColoringImages || undefined}
+            muted={isMuted}
+            volume={masterVolume}
+          />
         );
       case 'puzzle-select':
         return (
-          <PuzzleSelect onBack={handleBackToHome} onSelect={(img) => { setSelectedPuzzleImage(img); setCurrentScreen('puzzle-game'); }} />
+          <PuzzleSelect 
+            onBack={handleBackToHome} 
+            onSelect={handleStartPuzzleGame} 
+            muted={isMuted}
+            volume={masterVolume}
+          />
         );
       case 'puzzle-game':
         return (
-          <PuzzleGame onBack={handleBackToHome} imageSrc={selectedPuzzleImage} />
+          <PuzzleGame 
+            onBack={handleBackToHome} 
+            imageSrc={selectedPuzzleImage}
+            muted={isMuted}
+            volume={masterVolume}
+          />
         );
       case 'coloring':
         return (
-          <ColoringScreen onBack={handleBackToHome} imageSrc={selectedColoringImage} isFairyTale={isFairyTaleMode} />
+          <ColoringScreen 
+            onBack={handleBackToHome} 
+            imageSrc={selectedColoringImage} 
+            isFairyTale={isFairyTaleMode}
+            muted={isMuted}
+            volume={masterVolume}
+          />
         );
       default:
         return (
@@ -105,7 +154,7 @@ function App() {
             onSelectTemplate={handleSelectTemplate}
             onStartColoring={handleStartColoring}
             onStartFairyTaleColoring={handleStartFairyTaleColoring}
-            onStartPuzzle={() => setCurrentScreen('puzzle-select')}
+            onStartPuzzle={handleStartPuzzle}
             volume={masterVolume}
             muted={isMuted}
             onChangeVolume={setMasterVolume}
@@ -115,7 +164,15 @@ function App() {
     }
   };
 
-  return renderCurrentScreen();
+  return (
+    <>
+      {renderCurrentScreen()}
+      <LoadingTransition 
+        isVisible={isLoading} 
+        message={loadingMessage} 
+      />
+    </>
+  );
 }
 
 export default App;

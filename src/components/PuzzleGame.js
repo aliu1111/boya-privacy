@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './HomeScreen.css';
+// Ses efektleri
+import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 
 function shuffle(array) {
   const a = array.slice();
@@ -21,11 +23,27 @@ const getDefaultPuzzle = () => {
   }
 };
 
-const PuzzleGame = ({ onBack, imageSrc }) => {
+const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
   const [gridSize, setGridSize] = useState(2);
   const [order, setOrder] = useState([]);
   const [selected, setSelected] = useState(null);
   const [boardSize, setBoardSize] = useState(640);
+  const [timeElapsed, setTimeElapsed] = useState(0);
+
+  // Çıkış sesi çalma fonksiyonu
+  const playExitSound = () => {
+    if (muted) return;
+    const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Geri butonu için ses efektli wrapper
+  const handleBack = () => {
+    playExitSound();
+    onBack();
+  };
+  const [isInteracting, setIsInteracting] = useState(false);
 
   const src = imageSrc || getDefaultPuzzle();
   const tileSize = boardSize / gridSize;
@@ -42,12 +60,27 @@ const PuzzleGame = ({ onBack, imageSrc }) => {
     }
     setOrder(shuffled);
     setSelected(null);
+    setTimeElapsed(0); // Reset timer when shuffling
+    setIsInteracting(false);
   };
 
   useEffect(() => {
     resetShuffled(gridSize);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, gridSize]);
+
+  const isSolved = order.length && order.every((v, i) => v === i);
+
+  // Timer effect
+  useEffect(() => {
+    if (isSolved) return; // Don't run timer if puzzle is solved
+    
+    const timer = setInterval(() => {
+      setTimeElapsed(prev => prev + 1);
+    }, 1000);
+    
+    return () => clearInterval(timer);
+  }, [isSolved]);
 
   useEffect(() => {
     const computeSize = () => {
@@ -64,12 +97,20 @@ const PuzzleGame = ({ onBack, imageSrc }) => {
   }, []);
 
   const handleSwap = (a, b) => {
-    const next = order.slice();
-    [next[a], next[b]] = [next[b], next[a]];
-    setOrder(next);
+    if (a === b || isInteracting || isSolved) return;
+    setIsInteracting(true);
+    setOrder((prev) => {
+      const next = prev.slice();
+      [next[a], next[b]] = [next[b], next[a]];
+      return next;
+    });
+    // unlock shortly after the CSS transition ends
+    window.clearTimeout(handleSwap._t);
+    handleSwap._t = window.setTimeout(() => setIsInteracting(false), 420);
   };
 
   const handleTileClick = (idx) => {
+    if (isSolved || isInteracting) return;
     if (selected === null) setSelected(idx);
     else if (selected === idx) setSelected(null);
     else {
@@ -79,35 +120,120 @@ const PuzzleGame = ({ onBack, imageSrc }) => {
   };
 
   const onDragStart = (e, idx) => {
+    if (isSolved) return e.preventDefault();
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('application/x-puzzle-idx', String(idx));
     e.dataTransfer.setData('text/plain', String(idx));
   };
-  const onDragOver = (e) => e.preventDefault();
+  const onDragOver = (e) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  };
   const onDrop = (e, idx) => {
-    const from = parseInt(e.dataTransfer.getData('text/plain'), 10);
-    if (!Number.isNaN(from)) handleSwap(from, idx);
+    e.preventDefault();
+    if (isSolved || isInteracting) return;
+    const data = e.dataTransfer.getData('application/x-puzzle-idx') || e.dataTransfer.getData('text/plain');
+    const from = parseInt(data, 10);
+    if (!Number.isNaN(from) && from !== idx) handleSwap(from, idx);
   };
 
-  const isSolved = order.length && order.every((v, i) => v === i);
+  // Format time as MM:SS
+  const formatTime = (seconds) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  };
 
   return (
     <div className="coloring-select">
       <div className="select-header" style={{ justifyContent: 'flex-start' }}>
-        <button className="back-fab" onClick={onBack}>✕</button>
+        <button className="back-fab" onClick={handleBack}>✕</button>
       </div>
 
-      <div style={{ padding: 12, display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 18, marginTop: -10, overflow: 'hidden' }}>
-        {/* Left Controls (kept as-is) */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 200 }}>
-          <button className="settings-close" onClick={() => resetShuffled(gridSize)} style={{ alignSelf: 'flex-start' }}>Karıştır</button>
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="settings-close" onClick={() => setGridSize(2)} disabled={gridSize === 2}>2x2</button>
-            <button className="settings-close" onClick={() => setGridSize(3)} disabled={gridSize === 3}>3x3</button>
-            <button className="settings-close" onClick={() => setGridSize(4)} disabled={gridSize === 4}>4x4</button>
+      <div style={{ padding: 20, display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 30, overflow: 'hidden' }}>
+        {/* Left Controls - Compact Modern */}
+        <div className="puzzle-controls-panel" style={{ marginTop: '60px', marginLeft: '20px' }}>
+          <button className="puzzle-shuffle-btn" onClick={() => resetShuffled(gridSize)}>
+            <svg className="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+              <path d="M21 3v5h-5"/>
+              <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+              <path d="M3 21v-5h5"/>
+            </svg>
+            <span className="btn-text">Karıştır</span>
+          </button>
+          
+          <div className="difficulty-buttons">
+            <button 
+              className={`difficulty-btn ${gridSize === 2 ? 'active' : ''}`}
+              onClick={() => setGridSize(2)} 
+              disabled={gridSize === 2}
+            >
+              <svg className="difficulty-icon" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="3" y="3" width="8" height="8" rx="2"/>
+                <rect x="13" y="3" width="8" height="8" rx="2"/>
+                <rect x="3" y="13" width="8" height="8" rx="2"/>
+                <rect x="13" y="13" width="8" height="8" rx="2"/>
+              </svg>
+              <div className="btn-labels">
+                <span className="difficulty-number">2×2</span>
+                <span className="difficulty-label">Kolay</span>
+              </div>
+            </button>
+            <button 
+              className={`difficulty-btn ${gridSize === 3 ? 'active' : ''}`}
+              onClick={() => setGridSize(3)} 
+              disabled={gridSize === 3}
+            >
+              <svg className="difficulty-icon" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="2" y="2" width="6" height="6" rx="1"/>
+                <rect x="9" y="2" width="6" height="6" rx="1"/>
+                <rect x="16" y="2" width="6" height="6" rx="1"/>
+                <rect x="2" y="9" width="6" height="6" rx="1"/>
+                <rect x="9" y="9" width="6" height="6" rx="1"/>
+                <rect x="16" y="9" width="6" height="6" rx="1"/>
+                <rect x="2" y="16" width="6" height="6" rx="1"/>
+                <rect x="9" y="16" width="6" height="6" rx="1"/>
+                <rect x="16" y="16" width="6" height="6" rx="1"/>
+              </svg>
+              <div className="btn-labels">
+                <span className="difficulty-number">3×3</span>
+                <span className="difficulty-label">Orta</span>
+              </div>
+            </button>
+            <button 
+              className={`difficulty-btn ${gridSize === 4 ? 'active' : ''}`}
+              onClick={() => setGridSize(4)} 
+              disabled={gridSize === 4}
+            >
+              <svg className="difficulty-icon" viewBox="0 0 24 24" fill="currentColor">
+                <rect x="2" y="2" width="4" height="4" rx="0.5"/>
+                <rect x="7" y="2" width="4" height="4" rx="0.5"/>
+                <rect x="12" y="2" width="4" height="4" rx="0.5"/>
+                <rect x="17" y="2" width="4" height="4" rx="0.5"/>
+                <rect x="2" y="7" width="4" height="4" rx="0.5"/>
+                <rect x="7" y="7" width="4" height="4" rx="0.5"/>
+                <rect x="12" y="7" width="4" height="4" rx="0.5"/>
+                <rect x="17" y="7" width="4" height="4" rx="0.5"/>
+                <rect x="2" y="12" width="4" height="4" rx="0.5"/>
+                <rect x="7" y="12" width="4" height="4" rx="0.5"/>
+                <rect x="12" y="12" width="4" height="4" rx="0.5"/>
+                <rect x="17" y="12" width="4" height="4" rx="0.5"/>
+                <rect x="2" y="17" width="4" height="4" rx="0.5"/>
+                <rect x="7" y="17" width="4" height="4" rx="0.5"/>
+                <rect x="12" y="17" width="4" height="4" rx="0.5"/>
+                <rect x="17" y="17" width="4" height="4" rx="0.5"/>
+              </svg>
+              <div className="btn-labels">
+                <span className="difficulty-number">4×4</span>
+                <span className="difficulty-label">Zor</span>
+              </div>
+            </button>
           </div>
         </div>
 
         {/* Board */}
-        <div style={{ position: 'relative', width: boardSize, height: boardSize, borderRadius: 16, overflow: 'hidden', boxShadow: '0 10px 24px rgba(0,0,0,.25)', background: '#fff', marginLeft: 56, marginTop: 16 }}>
+        <div style={{ position: 'relative', width: boardSize, height: boardSize, borderRadius: 20, overflow: 'hidden', boxShadow: '0 15px 40px rgba(0,0,0,.3)', background: '#fff', marginLeft: 60, marginTop: 5 }}>
           {order.map((tileIndex, i) => {
             const x = i % gridSize;
             const y = Math.floor(i / gridSize);
@@ -116,34 +242,74 @@ const PuzzleGame = ({ onBack, imageSrc }) => {
             const bgX = (-bx * tileSize) + 'px';
             const bgY = (-by * tileSize) + 'px';
             return (
-              <button
+              <div
                 key={i}
                 onClick={() => handleTileClick(i)}
-                draggable
-                onDragStart={(e) => onDragStart(e, i)}
-                onDragOver={onDragOver}
-                onDrop={(e) => onDrop(e, i)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTileClick(i); } }}
                 style={{
                   position: 'absolute',
                   left: 0,
                   top: 0,
                   width: tileSize,
                   height: tileSize,
-                  backgroundImage: `url(${src})`,
-                  backgroundSize: `${boardSize}px ${boardSize}px`,
-                  backgroundPosition: `${bgX} ${bgY}`,
-                  border: selected === i ? '3px solid #9b4dff' : '1px solid rgba(0,0,0,.15)',
-                  boxSizing: 'border-box',
-                  transform: `translate(${x * tileSize}px, ${y * tileSize}px) ${selected === i ? 'scale(1.02)' : ''}`,
+                  background: 'transparent',
+                  border: 'none',
+                  padding: 0,
+                  transform: `translate(${x * tileSize}px, ${y * tileSize}px)`,
                   transformOrigin: 'top left',
-                  transition: 'transform .22s ease, border .15s ease',
+                  zIndex: selected === i ? 100 : 1,
+                  transition: 'transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1)',
                   willChange: 'transform',
-                  cursor: 'pointer'
+                  cursor: 'pointer',
+                  outline: 'none',
+                  WebkitTapHighlightColor: 'transparent',
+                  appearance: 'none'
                 }}
                 aria-label={`Parça ${i + 1}`}
-              />
+              >
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100%',
+                    backgroundImage: `url(${src})`,
+                    backgroundSize: `${boardSize}px ${boardSize}px`,
+                    backgroundPosition: `${bgX} ${bgY}`,
+                    border: `2px solid ${selected === i ? '#ff6b6b' : 'rgba(0,0,0,0.1)'}`,
+                    boxShadow: selected === i ? '0 0 20px rgba(255, 107, 107, 0.6), inset 0 0 20px rgba(255, 107, 107, 0.3)' : '0 2px 4px rgba(0,0,0,0.1)',
+                    boxSizing: 'border-box',
+                    transform: selected === i ? 'scale(1.15)' : 'scale(1)',
+                    transformOrigin: 'center',
+                    transition: 'transform 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease',
+                  }}
+                />
+              </div>
             );
           })}
+        </div>
+
+        {/* Timer Panel - Right Side */}
+        <div className="timer-panel">
+          <div className="timer-section">
+            <div className="timer-icon">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12,6 12,12 16,14"/>
+              </svg>
+            </div>
+            <div className="timer-content">
+              <div className="timer-label">Süre</div>
+              <div className="timer-display">{formatTime(timeElapsed)}</div>
+            </div>
+          </div>
+          
+          {isSolved && (
+            <div className="completion-badge">
+              <div className="badge-icon">🎉</div>
+              <div className="badge-text">Tamamlandı!</div>
+            </div>
+          )}
         </div>
 
         {/* Bottom status removed for a cleaner board */}

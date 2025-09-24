@@ -1,5 +1,7 @@
 import React from 'react';
 import './ColoringScreen.css';
+// Ses efektleri
+import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 
 // Klasörden dinamik resim yükleyici (CRA/Webpack)
 const importAllFrom = (r) => r.keys().map((key) => ({ key, src: r(key) }));
@@ -10,14 +12,26 @@ const autoImages = imported.map(({ key, src }, index) => {
   return { id: id || `img-${index}`, name: base, src };
 });
 
-const ColoringSelect = ({ onBack, onSelect, images }) => {
+const ColoringSelect = ({ onBack, onSelect, images, muted = false, volume = 0.7 }) => {
   const list = images && images.length ? images : autoImages;
+  
+  // Çıkış sesi çalma fonksiyonu
+  const playExitSound = () => {
+    if (muted) return;
+    const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Geri butonu için ses efektli wrapper
+  const handleBack = () => {
+    playExitSound();
+    onBack();
+  };
   return (
     <div className="coloring-select">
-      <div className="select-header">
-        <div className="title-pill">Resim Seç</div>
-        <button className="back-fab" onClick={onBack}>✕</button>
-      </div>
+      <button className="floating-close-btn" onClick={handleBack}>✕</button>
+      
 
       <div className="thumb-grid" role="list">
         {list.map((img) => (

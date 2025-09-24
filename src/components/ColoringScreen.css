@@ -7,6 +7,29 @@
   overflow: hidden;
   position: relative;
   /* Background image will be set via inline styles */
+  
+  /* 🎨 Tatlı giriş animasyonu - hızlı ve smooth */
+  animation: screenFadeIn 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  transform-origin: center center;
+}
+
+/* Tatlı fade + scale animasyonu */
+@keyframes screenFadeIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(20px);
+    filter: blur(3px);
+  }
+  60% {
+    opacity: 0.8;
+    transform: scale(1.02) translateY(0);
+    filter: blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+    filter: blur(0);
+  }
 }
 
 /* Selection Screen */
@@ -18,6 +41,9 @@
   background: radial-gradient(1200px 600px at 20% -10%, rgba(255,255,255,0.18), transparent),
               radial-gradient(1000px 500px at 110% 10%, rgba(255,255,255,0.12), transparent),
               linear-gradient(180deg, #272727, #1c1c1c);
+  
+  /* 🖼️ Seçim ekranı için tatlı giriş animasyonu */
+  animation: selectScreenSlideIn 0.35s cubic-bezier(0.23, 1, 0.32, 1) forwards;
 }
 
 .select-header {
@@ -128,12 +154,1121 @@
 }
 .thumb-card:hover .corner-badge { opacity: 1; transform: translateY(0); }
 
+/* Puzzle Seçim Ekranı - Yeni Tasarım */
+.puzzle-select-container {
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.puzzle-select-container::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 50%, rgba(120, 119, 198, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 80% 20%, rgba(255, 119, 198, 0.3) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(119, 198, 255, 0.3) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.puzzle-header {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 15px 25px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  z-index: 2;
+  position: relative;
+}
+
+.puzzle-title {
+  text-align: center;
+}
+
+.puzzle-title h1 {
+  font-size: 1.6rem;
+  font-weight: bold;
+  margin: 0;
+  background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+  background-size: 300% 300%;
+  animation: gradientShift 3s ease infinite;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.puzzle-title p {
+  margin: 2px 0 0 0;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.85rem;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.puzzle-close-btn {
+  position: absolute;
+  top: 15px;
+  right: 25px;
+  width: 35px;
+  height: 35px;
+  border: none;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.puzzle-close-btn:hover {
+  background: rgba(255, 255, 255, 0.2);
+  transform: scale(1.1);
+}
+
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 20px;
+  padding: 30px;
+  overflow-y: auto;
+  flex: 1;
+  z-index: 1;
+  position: relative;
+}
+
+.puzzle-card {
+  cursor: pointer;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-origin: center;
+  position: relative;
+}
+
+.puzzle-card:hover {
+  transform: translateY(-15px) scale(1.05);
+}
+
+.puzzle-card.hovered .puzzle-glow {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.puzzle-card-inner {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(20px);
+  border-radius: 25px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.3s ease;
+}
+
+.puzzle-card:hover .puzzle-card-inner {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+.puzzle-image-container {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.puzzle-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+.puzzle-card:hover .puzzle-image {
+  transform: scale(1.1);
+}
+
+.puzzle-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: all 0.3s ease;
+}
+
+.puzzle-card:hover .puzzle-overlay {
+  opacity: 1;
+}
+
+.puzzle-play-icon {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  color: #333;
+  transform: scale(0.8);
+  transition: all 0.3s ease;
+}
+
+.puzzle-card:hover .puzzle-play-icon {
+  transform: scale(1);
+  background: white;
+}
+
+.puzzle-info {
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.puzzle-number {
+  font-size: 1rem;
+  font-weight: bold;
+  color: white;
+  background: rgba(255, 255, 255, 0.1);
+  padding: 5px 10px;
+  border-radius: 12px;
+  backdrop-filter: blur(10px);
+}
+
+.puzzle-difficulty {
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.puzzle-glow {
+  position: absolute;
+  top: -50%;
+  left: -50%;
+  right: -50%;
+  bottom: -50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+  opacity: 0;
+  transition: all 0.4s ease;
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .puzzle-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 15px;
+    padding: 20px;
+  }
+  
+  .puzzle-header {
+    padding: 20px;
+  }
+  
+  .puzzle-title h1 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .puzzle-grid {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px;
+    padding: 15px;
+  }
+  
+  .puzzle-title h1 {
+    font-size: 1.5rem;
+  }
+  
+  .puzzle-title p {
+    font-size: 0.9rem;
+  }
+  
+  .puzzle-info {
+    padding: 8px;
+  }
+  
+  .puzzle-number {
+    font-size: 0.8rem;
+    padding: 3px 6px;
+  }
+  
+  .puzzle-difficulty {
+    font-size: 0.7rem;
+    padding: 2px 4px;
+  }
+}
+
+/* Boyama Seçim Ekranı - Yeni Tasarım */
+.coloring-select {
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 70%, #f5576c 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  animation: backgroundShift 120s ease-in-out infinite;
+}
+
+@keyframes backgroundShift {
+  0% { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 70%, #f5576c 100%);
+  }
+  25% { 
+    background: linear-gradient(135deg, #764ba2 0%, #f093fb 30%, #f5576c 70%, #667eea 100%);
+  }
+  50% { 
+    background: linear-gradient(135deg, #f093fb 0%, #f5576c 30%, #667eea 70%, #764ba2 100%);
+  }
+  75% { 
+    background: linear-gradient(135deg, #f5576c 0%, #667eea 30%, #764ba2 70%, #f093fb 100%);
+  }
+  100% { 
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 30%, #f093fb 70%, #f5576c 100%);
+  }
+}
+
+.coloring-select::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: 
+    radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.15) 0%, transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.1) 0%, transparent 50%),
+    radial-gradient(circle at 40% 80%, rgba(255, 255, 255, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 60% 60%, rgba(255, 255, 255, 0.08) 0%, transparent 60%);
+  pointer-events: none;
+  animation: floatingLights 40s ease-in-out infinite;
+}
+
+@keyframes floatingLights {
+  0%, 100% { opacity: 1; transform: translateY(0px); }
+  50% { opacity: 0.8; transform: translateY(-10px); }
+}
+
+.floating-close-btn {
+  position: fixed;
+  top: 25px;
+  right: 25px;
+  width: 50px;
+  height: 50px;
+  border: none;
+  border-radius: 25px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+  backdrop-filter: blur(20px);
+  color: white;
+  font-size: 1.3rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.4s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 
+    0 10px 30px rgba(0,0,0,0.2),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  z-index: 10;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+.floating-close-btn:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2));
+  transform: scale(1.1) rotate(90deg);
+  box-shadow: 
+    0 15px 40px rgba(0,0,0,0.3),
+    inset 0 1px 0 rgba(255,255,255,0.4);
+}
+
+.floating-title-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 50px 25px 30px 25px;
+  z-index: 2;
+  position: relative;
+}
+
+.title-with-palette {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.1));
+  padding: 20px 30px;
+  border-radius: 30px;
+  backdrop-filter: blur(25px);
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 12px 40px rgba(0,0,0,0.15),
+    inset 0 2px 0 rgba(255,255,255,0.4),
+    inset 0 -2px 0 rgba(0,0,0,0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.title-with-palette::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  animation: titleShimmer 4s infinite;
+}
+
+@keyframes titleShimmer {
+  0% { left: -100%; }
+  50% { left: 100%; }
+  100% { left: 100%; }
+}
+
+/* Animasyonlu Palet */
+.animated-palette {
+  position: relative;
+  animation: paletteFloat 3s ease-in-out infinite;
+}
+
+@keyframes paletteFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(3deg); }
+}
+
+.palette-base {
+  width: 60px;
+  height: 45px;
+  background: linear-gradient(145deg, #ffffff, #f0f0f0);
+  border-radius: 30px 30px 8px 30px;
+  position: relative;
+  box-shadow: 
+    0 8px 20px rgba(0,0,0,0.2),
+    inset 0 2px 0 rgba(255,255,255,0.8),
+    inset 0 -1px 0 rgba(0,0,0,0.1);
+  border: 2px solid #e0e0e0;
+}
+
+.color-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  animation: colorPulse 2s ease-in-out infinite;
+}
+
+.color-dot.color-1 {
+  top: 8px;
+  left: 8px;
+  background: #ff6b6b;
+  animation-delay: 0s;
+}
+
+.color-dot.color-2 {
+  top: 8px;
+  right: 8px;
+  background: #4ecdc4;
+  animation-delay: 0.4s;
+}
+
+.color-dot.color-3 {
+  bottom: 8px;
+  left: 8px;
+  background: #45b7d1;
+  animation-delay: 0.8s;
+}
+
+.color-dot.color-4 {
+  bottom: 8px;
+  right: 8px;
+  background: #f9ca24;
+  animation-delay: 1.2s;
+}
+
+.color-dot.color-5 {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: #6c5ce7;
+  animation-delay: 1.6s;
+}
+
+@keyframes colorPulse {
+  0%, 100% { 
+    transform: scale(1);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  }
+  50% { 
+    transform: scale(1.3);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.4);
+  }
+}
+
+.paintbrush {
+  position: absolute;
+  top: -5px;
+  right: -15px;
+  animation: brushPaint 4s ease-in-out infinite;
+}
+
+.brush-handle {
+  width: 20px;
+  height: 3px;
+  background: linear-gradient(90deg, #8b4513, #a0522d);
+  border-radius: 2px;
+  position: relative;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+.brush-tip {
+  width: 6px;
+  height: 8px;
+  background: linear-gradient(180deg, #333, #666);
+  border-radius: 0 0 3px 3px;
+  position: absolute;
+  right: -6px;
+  top: -2px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.4);
+}
+
+.brush-tip::after {
+  content: '';
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2px;
+  height: 4px;
+  background: #ff6b6b;
+  border-radius: 50%;
+  opacity: 0;
+  animation: paintDrop 4s ease-in-out infinite;
+}
+
+@keyframes brushPaint {
+  0%, 100% { 
+    transform: rotate(-10deg) translateY(0px);
+  }
+  25% { 
+    transform: rotate(5deg) translateY(-3px);
+  }
+  50% { 
+    transform: rotate(-5deg) translateY(-1px);
+  }
+  75% { 
+    transform: rotate(10deg) translateY(-2px);
+  }
+}
+
+@keyframes paintDrop {
+  0%, 80%, 100% { opacity: 0; }
+  85%, 95% { opacity: 1; }
+}
+
+.title-text h1 {
+  font-size: 2rem;
+  font-weight: bold;
+  margin: 0;
+  color: white;
+  text-shadow: 0 3px 6px rgba(0,0,0,0.3);
+}
+
+.title-text p {
+  margin: 5px 0 0 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 1rem;
+  font-weight: 500;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+
+
+.thumb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 25px;
+  padding: 30px;
+  overflow-y: auto;
+  flex: 1;
+  z-index: 1;
+  position: relative;
+}
+
+.thumb-card {
+  display: flex;
+  flex-direction: column;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  transform-origin: center;
+  position: relative;
+  animation: cardFloat 4s ease-in-out infinite;
+}
+
+.thumb-card:nth-child(odd) {
+  animation-delay: -2s;
+}
+
+.thumb-card:nth-child(3n) {
+  animation-delay: -1s;
+}
+
+@keyframes cardFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(0.5deg); }
+}
+
+.thumb-card:hover {
+  transform: translateY(-15px) scale(1.05) rotate(0deg) !important;
+  animation-play-state: paused;
+}
+
+.thumb-card:focus-visible {
+  outline: 3px solid rgba(255, 255, 255, 0.5);
+  border-radius: 20px;
+}
+
+.thumb-inner.minimal {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+  border-radius: 25px;
+  box-shadow: 
+    0 20px 40px rgba(0,0,0,0.15),
+    0 8px 16px rgba(0,0,0,0.1),
+    inset 0 2px 0 rgba(255,255,255,0.3),
+    inset 0 -2px 0 rgba(0,0,0,0.1);
+  padding: 18px;
+  position: relative;
+  backdrop-filter: blur(25px);
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  transition: all 0.4s ease;
+  overflow: hidden;
+}
+
+.thumb-inner.minimal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, transparent 50%, rgba(255,255,255,0.05) 100%);
+  border-radius: 25px;
+  pointer-events: none;
+}
+
+.thumb-card:hover .thumb-inner.minimal {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.1));
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 
+    0 25px 50px rgba(0,0,0,0.2),
+    0 12px 24px rgba(0,0,0,0.15),
+    inset 0 2px 0 rgba(255,255,255,0.4),
+    inset 0 -2px 0 rgba(0,0,0,0.1);
+  transform: translateZ(20px);
+}
+
+.thumb-image {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  transition: transform 0.3s ease;
+  background: white;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+.thumb-card:hover .thumb-image {
+  transform: scale(1.05);
+}
+
+.pin-dot {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  width: 10px;
+  height: 10px;
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4));
+  border-radius: 50%;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+  animation: pinPulse 2s ease-in-out infinite;
+}
+
+@keyframes pinPulse {
+  0%, 100% { opacity: 0.7; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.corner-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: linear-gradient(45deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.15));
+  color: white;
+  padding: 6px 10px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  backdrop-filter: blur(15px);
+  border: 1.5px solid rgba(255, 255, 255, 0.4);
+  opacity: 0.8;
+  transition: all 0.4s ease;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.thumb-card:hover .corner-badge {
+  opacity: 1;
+  transform: scale(1.15) rotate(-2deg);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+}
+
+/* Responsive Design for Coloring Select */
+@media (max-width: 768px) {
+  .thumb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 20px;
+    padding: 20px;
+  }
+  
+  .title-pill {
+    font-size: 1.2rem;
+    padding: 8px 20px;
+  }
+}
+
+@media (max-width: 480px) {
+  .thumb-grid {
+    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+    gap: 15px;
+    padding: 15px;
+  }
+  
+  .title-pill {
+    font-size: 1rem;
+    padding: 6px 15px;
+  }
+  
+  .thumb-inner.minimal {
+    padding: 10px;
+  }
+  
+  .thumb-image {
+    padding: 5px;
+  }
+}
+
+/* Puzzle Kontrol Paneli - Compact */
+.puzzle-controls-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 15px 30px rgba(0,0,0,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  min-width: 200px;
+  max-width: 220px;
+}
+
+.puzzle-shuffle-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: linear-gradient(145deg, #4CAF50, #45a049);
+  border: none;
+  border-radius: 14px;
+  color: white;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 
+    0 6px 16px rgba(76, 175, 80, 0.3),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+  text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+.puzzle-shuffle-btn:hover {
+  background: linear-gradient(145deg, #45a049, #4CAF50);
+  transform: translateY(-2px);
+  box-shadow: 
+    0 8px 20px rgba(76, 175, 80, 0.4),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+}
+
+.puzzle-shuffle-btn:active {
+  transform: translateY(0px);
+}
+
+.btn-icon {
+  width: 18px;
+  height: 18px;
+  animation: rotate 2s linear infinite;
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.puzzle-shuffle-btn:hover .btn-icon {
+  animation-duration: 0.5s;
+}
+
+.difficulty-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.difficulty-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  position: relative;
+  overflow: hidden;
+}
+
+.difficulty-btn:hover {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+  border-color: rgba(255, 255, 255, 0.4);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+}
+
+.difficulty-btn.active {
+  background: linear-gradient(145deg, #2196F3, #1976D2);
+  border-color: #1976D2;
+  box-shadow: 
+    0 6px 15px rgba(33, 150, 243, 0.4),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+}
+
+.difficulty-btn.active:hover {
+  background: linear-gradient(145deg, #1976D2, #2196F3);
+}
+
+.difficulty-btn:disabled {
+  cursor: not-allowed;
+}
+
+.difficulty-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.btn-labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.difficulty-number {
+  font-size: 0.95rem;
+  font-weight: bold;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+  line-height: 1;
+}
+
+.difficulty-label {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  line-height: 1;
+}
+
+.difficulty-btn.active .difficulty-label {
+  opacity: 1;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .puzzle-controls-panel {
+    min-width: 180px;
+    max-width: 200px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .puzzle-controls-panel {
+    min-width: 160px;
+    max-width: 180px;
+    padding: 14px;
+    gap: 14px;
+  }
+  
+  .puzzle-shuffle-btn {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+    gap: 6px;
+  }
+  
+  .btn-icon {
+    width: 16px;
+    height: 16px;
+  }
+  
+  .difficulty-btn {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  
+  .difficulty-icon {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .difficulty-number {
+    font-size: 0.85rem;
+  }
+  
+  .difficulty-label {
+    font-size: 0.7rem;
+  }
+}
+
+/* Timer Panel - Sağ Taraf */
+.timer-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+  backdrop-filter: blur(20px);
+  border-radius: 20px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 
+    0 15px 30px rgba(0,0,0,0.1),
+    inset 0 1px 0 rgba(255,255,255,0.3);
+  min-width: 180px;
+  max-width: 200px;
+  height: fit-content;
+  margin-top: 100px;
+}
+
+.timer-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  border-radius: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.timer-icon {
+  width: 24px;
+  height: 24px;
+  color: #4CAF50;
+  flex-shrink: 0;
+}
+
+.timer-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.timer-content {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.timer-label {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.8);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.timer-display {
+  font-size: 1.4rem;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+  font-family: 'Courier New', monospace;
+}
+
+.completion-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  background: linear-gradient(145deg, #4CAF50, #45a049);
+  border-radius: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 
+    0 8px 20px rgba(76, 175, 80, 0.4),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+  animation: completionPulse 2s ease-in-out infinite;
+}
+
+@keyframes completionPulse {
+  0%, 100% { 
+    transform: scale(1);
+    box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+  }
+  50% { 
+    transform: scale(1.05);
+    box-shadow: 0 12px 25px rgba(76, 175, 80, 0.6);
+  }
+}
+
+.badge-icon {
+  font-size: 1.2rem;
+}
+
+.badge-text {
+  font-size: 0.9rem;
+  font-weight: bold;
+  color: white;
+  text-shadow: 0 1px 2px rgba(0,0,0,0.3);
+}
+
+/* Responsive Timer */
+@media (max-width: 1200px) {
+  .timer-panel {
+    min-width: 160px;
+    max-width: 180px;
+    padding: 16px;
+  }
+  
+  .timer-section {
+    padding: 12px;
+    gap: 10px;
+  }
+  
+  .timer-icon {
+    width: 20px;
+    height: 20px;
+  }
+  
+  .timer-display {
+    font-size: 1.2rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .timer-panel {
+    min-width: 140px;
+    max-width: 160px;
+    padding: 14px;
+    gap: 16px;
+  }
+  
+  .timer-section {
+    padding: 10px;
+    gap: 8px;
+  }
+  
+  .timer-icon {
+    width: 18px;
+    height: 18px;
+  }
+  
+  .timer-display {
+    font-size: 1.1rem;
+  }
+  
+  .completion-badge {
+    padding: 10px;
+    gap: 6px;
+  }
+  
+  .badge-text {
+    font-size: 0.8rem;
+  }
+}
+
+/* Global Focus ve Outline Kaldırma */
+* {
+  outline: none !important;
+  -webkit-tap-highlight-color: transparent !important;
+  -webkit-touch-callout: none !important;
+  -webkit-user-select: none !important;
+  -moz-user-select: none !important;
+  -ms-user-select: none !important;
+  user-select: none !important;
+}
+
+button:focus,
+button:active,
+button:focus-visible {
+  outline: none !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+button:active {
+  transform: scale(0.98) !important;
+  transition: transform 0.1s ease !important;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none !important;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3) !important;
+}
+
 /* Fırça kaydırma alanı */
 .brush-scroll-area {
   position: fixed;
   right: 0;
   top: 0;
-  width: 300px;
+  width: 320px; /* Canvas genişliği ile eşleşsin */
   height: 100vh;
   overflow-y: auto;
   overflow-x: hidden;
@@ -247,14 +1382,14 @@
 .canvas-container {
   position: fixed;
   top: 0;
-  right: 380px; /* Fırça paneli + daha geniş boşluk */
+  right: 320px; /* Fırça paneli için daha az boşluk - sağ taraf boyamaya açık */
   bottom: 0;
   left: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   background: transparent;
-  width: 100%;
+  width: calc(100% - 320px); /* Fırça alanını hariç tut */
   height: 100vh; /* Ekran ortasında konumlandır */
   z-index: 2;
 }
@@ -366,8 +1501,9 @@
   min-height: 300vh; /* Fırça alanı uzun */
   z-index: 30;
   backdrop-filter: none;
-  width: 280px;
+  width: 300px; /* Brush area ile uyumlu */
   pointer-events: all;
+  transform: translateX(120px); /* Fırçaları biraz daha sağa */
 }
 
 .color-brush {
@@ -439,7 +1575,7 @@
   
   .canvas-container {
     right: 0; /* Küçük ekranlarda panel üstte kalsın */
-    width: 80%;
+    width: 75%; /* Sağ taraf için daha az alan */
     height: 94%;
   }
   
@@ -447,7 +1583,7 @@
     position: relative;
     right: -25px;
     top: 0;
-    transform: none;
+    transform: translateX(100px);
     flex-direction: column;
     max-height: 75vh;
     width: 170px;
@@ -502,7 +1638,7 @@
   
   .canvas-container {
     right: 0; /* Küçük ekranlarda panel üstte kalsın */
-    width: 75%;
+    width: 70%; /* Sağ taraf için daha az alan */
     height: 93%;
   }
   
@@ -510,7 +1646,7 @@
     position: relative;
     right: -20px;
     top: 0;
-    transform: none;
+    transform: translateX(90px);
     flex-direction: column;
     max-height: 70vh;
     width: 155px;
@@ -564,7 +1700,7 @@
   }
   
   .canvas-container {
-    width: 70%;
+    width: 65%; /* En küçük ekranlarda sağ taraf için daha az alan */
     height: 96%;
   }
   
@@ -572,7 +1708,7 @@
     position: relative;
     right: -15px;
     top: 0;
-    transform: none;
+    transform: translateX(80px);
     flex-direction: column;
     max-height: 65vh;
     width: 140px;
@@ -609,5 +1745,115 @@
     width: 6px;
     height: 6px;
     bottom: 1px;
+  }
+}
+
+/* 🖼️ Seçim ekranı slide animasyonu */
+@keyframes selectScreenSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px) scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+/* 🎯 Resim seçme butonları için tatlı click animasyonu */
+.thumb-card {
+  transition: all 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform, filter;
+}
+
+.thumb-card:hover {
+  transform: scale(1.05);
+  filter: brightness(1.1) saturate(1.2);
+}
+
+.thumb-card:active {
+  transform: scale(0.95);
+  filter: brightness(1.2) saturate(1.3);
+  transition: all 0.1s ease;
+}
+
+/* Tıklandığında hafif glow efekti */
+.thumb-card:active .thumb-inner {
+  box-shadow: 0 0 20px rgba(255, 255, 255, 0.3), 
+              0 0 40px rgba(255, 255, 255, 0.1);
+}
+
+/* 🎨 Renk seçimi için tatlı animasyonlar */
+.color-brush {
+  transition: all 0.12s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+}
+
+.color-brush:hover {
+  transform: scale(1.08) translateY(-2px);
+}
+
+.color-brush:active {
+  transform: scale(0.95) translateY(1px);
+  transition: all 0.08s ease;
+}
+
+/* Seçili renk için özel animasyon */
+.color-brush.selected {
+  animation: selectedBounce 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+@keyframes selectedBounce {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1.1); }
+}
+
+/* 🔙 Geri ve kapatma butonları için tatlı animasyonlar */
+.floating-back, .floating-close-btn {
+  transition: all 0.15s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform, filter;
+}
+
+.floating-back:hover, .floating-close-btn:hover {
+  transform: scale(1.1) rotate(-5deg);
+  filter: brightness(1.2) drop-shadow(0 4px 8px rgba(0,0,0,0.3));
+}
+
+.floating-back:active, .floating-close-btn:active {
+  transform: scale(0.9) rotate(0deg);
+  filter: brightness(1.3);
+  transition: all 0.1s ease;
+}
+
+/* 🖼️ Canvas area için delayed fade-in */
+.canvas-container {
+  animation: canvasFadeIn 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s both;
+}
+
+@keyframes canvasFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* 🎨 Renk paleti için delayed fade-in */
+.color-palette {
+  animation: paletteSlideIn 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.4s both;
+}
+
+@keyframes paletteSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
   }
 }

@@ -2,8 +2,10 @@ import React, { useRef, useEffect, useState } from 'react';
 import BrushControls from './BrushControls';
 import './PaintingCanvas.css';
 import brushImage from '../assets/brush/brush.png.jpg';
+// Ses efektleri
+import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 
-const PaintingCanvas = ({ onBack }) => {
+const PaintingCanvas = ({ onBack, muted = false, volume = 0.7 }) => {
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentColor, setCurrentColor] = useState('#FF6B6B');
@@ -12,6 +14,20 @@ const PaintingCanvas = ({ onBack }) => {
 
   // Mini boyut seçici (popover)
   const [showSizePicker, setShowSizePicker] = useState(false);
+
+  // Çıkış sesi çalma fonksiyonu
+  const playExitSound = () => {
+    if (muted) return;
+    const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Geri butonu için ses efektli wrapper
+  const handleBack = () => {
+    playExitSound();
+    onBack();
+  };
   const [pickerTop, setPickerTop] = useState(120);
 
   // Renkler ve fırça resmini renklendirmek için hue rotation
@@ -173,7 +189,7 @@ const PaintingCanvas = ({ onBack }) => {
     };
   }, [showSizePicker]);
 
-  const openSizePickerNear = () => {
+  const openSizePickerNear = (e) => {
     // Artık sabit konumda; sadece göster
     setShowSizePicker(true);
   };
@@ -214,7 +230,7 @@ const PaintingCanvas = ({ onBack }) => {
       {/* Sağ üst aksiyonlar */}
       <div className="top-right-actions">
         {onBack && (
-          <button className="action-btn back" onClick={onBack}>⟵</button>
+          <button className="action-btn back" onClick={handleBack}>⟵</button>
         )}
         <button className="action-btn clear" onClick={clearCanvas}>⟲</button>
         <button className="action-btn save" onClick={saveArtwork}>⬇</button>

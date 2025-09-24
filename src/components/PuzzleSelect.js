@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './HomeScreen.css';
+// Ses efektleri
+import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 
 const importAll = (r) => r.keys().map((k) => ({ key: k, src: r(k) }));
 
@@ -24,24 +26,97 @@ const loadPuzzleImages = () => {
   }
 };
 
-const PuzzleSelect = ({ onBack, onSelect }) => {
+const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
   const images = loadPuzzleImages();
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+
+  // Çıkış sesi çalma fonksiyonu
+  const playExitSound = () => {
+    if (muted) return;
+    const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Geri butonu için ses efektli wrapper
+  const handleBack = () => {
+    playExitSound();
+    onBack();
+  };
+
+  // Puzzle zorluk seviyesini hesapla
+  const getDifficultyLevel = (imageName) => {
+    const num = imageName.match(/\d+/);
+    if (!num) return 'Kolay';
+    const index = parseInt(num[0]);
+    if (index <= 3) return 'Kolay';
+    if (index <= 6) return 'Orta';
+    return 'Zor';
+  };
+
+  const getDifficultyColor = (level) => {
+    switch(level) {
+      case 'Kolay': return '#4CAF50';
+      case 'Orta': return '#FF9800';
+      case 'Zor': return '#F44336';
+      default: return '#9C27B0';
+    }
+  };
+
   return (
-    <div className="coloring-select">
-      <div className="select-header">
-        <div className="title-pill">Puzzle Seç</div>
-        <button className="back-fab" onClick={onBack}>✕</button>
+    <div className="puzzle-select-container">
+      <div className="puzzle-header">
+        <div className="puzzle-title">
+          <h1>🧩 Puzzle Seç</h1>
+          <p>Seviyeni seç ve eğlenceye başla!</p>
+        </div>
+        <button className="puzzle-close-btn" onClick={handleBack}>
+          <span>✕</span>
+        </button>
       </div>
-      <div className="thumb-grid" role="list">
-        {images.map((img, i) => (
-          <button key={img.name + i} className="thumb-card" role="listitem" onClick={() => onSelect && onSelect(img.src)}>
-            <div className="thumb-inner minimal" title={img.name}>
-              <span className="pin-dot" />
-              <img className="thumb-image" src={img.src} alt={img.name} loading="lazy" />
-              <span className="corner-badge">🧩</span>
+      
+      <div className="puzzle-grid" role="list">
+        {images.map((img, i) => {
+          const difficulty = getDifficultyLevel(img.name);
+          const isHovered = hoveredIndex === i;
+          
+          return (
+            <div 
+              key={img.name + i} 
+              className={`puzzle-card ${isHovered ? 'hovered' : ''}`}
+              onMouseEnter={() => setHoveredIndex(i)}
+              onMouseLeave={() => setHoveredIndex(null)}
+              onClick={() => onSelect && onSelect(img.src)}
+              role="listitem"
+            >
+              <div className="puzzle-card-inner">
+                <div className="puzzle-image-container">
+                  <img 
+                    className="puzzle-image" 
+                    src={img.src} 
+                    alt={img.name} 
+                    loading="lazy" 
+                  />
+                  <div className="puzzle-overlay">
+                    <div className="puzzle-play-icon">▶</div>
+                  </div>
+                </div>
+                
+                <div className="puzzle-info">
+                  <div className="puzzle-number">#{i + 1}</div>
+                  <div 
+                    className="puzzle-difficulty"
+                    style={{ color: getDifficultyColor(difficulty) }}
+                  >
+                    {difficulty}
+                  </div>
+                </div>
+                
+                <div className="puzzle-glow"></div>
+              </div>
             </div>
-          </button>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
