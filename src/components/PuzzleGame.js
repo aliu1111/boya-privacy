@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import './HomeScreen.css';
+import LoadingTransition from './LoadingTransition';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import confettiSound from '../assets/konfeti/konfetises.wav';
 
 function shuffle(array) {
   const a = array.slice();
@@ -23,12 +25,15 @@ const getDefaultPuzzle = () => {
   }
 };
 
-const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
+const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.7 }) => {
   const [gridSize, setGridSize] = useState(2);
   const [order, setOrder] = useState([]);
   const [selected, setSelected] = useState(null);
   const [boardSize, setBoardSize] = useState(640);
   const [timeElapsed, setTimeElapsed] = useState(0);
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [confettiParticles, setConfettiParticles] = useState([]);
+  const [isLoadingNext, setIsLoadingNext] = useState(false);
 
   // Çıkış sesi çalma fonksiyonu
   const playExitSound = () => {
@@ -38,6 +43,66 @@ const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
 
+  // Konfeti sesi çalma fonksiyonu
+  const playConfettiSound = () => {
+    if (muted) return;
+    const audio = new Audio(confettiSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Konfeti parçacıkları oluşturma fonksiyonu - optimize edildi
+  const createConfettiParticles = useCallback(() => {
+    const particles = [];
+    const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#feca57', '#ff9ff3'];
+    
+    // Parçacık sayısını azalttık (50 -> 30)
+    for (let i = 0; i < 30; i++) {
+      particles.push({
+        id: i,
+        x: Math.random() * 100,
+        y: -10,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        size: Math.random() * 8 + 4,
+        speedX: (Math.random() - 0.5) * 3,
+        speedY: Math.random() * 2.5 + 1.5,
+        rotation: Math.random() * 360,
+        rotationSpeed: (Math.random() - 0.5) * 8
+      });
+    }
+    return particles;
+  }, []);
+
+  // Konfeti efektini başlatma fonksiyonu - optimize edildi
+  const triggerConfetti = useCallback(() => {
+    playConfettiSound();
+    const particles = createConfettiParticles();
+    setConfettiParticles(particles);
+    setShowConfetti(true);
+    
+    // 2.5 saniye sonra konfeti efektini temizle (daha kısa süre)
+    setTimeout(() => {
+      setShowConfetti(false);
+      setConfettiParticles([]);
+    }, 2500);
+  }, [createConfettiParticles, playConfettiSound]);
+
+  // Sonraki puzzle için loading animasyonu
+  const handleNextPuzzle = useCallback(() => {
+    if (!onNextPuzzle) return;
+    
+    setIsLoadingNext(true);
+    
+    // Loading animasyonunu göster, sonra yeni puzzle'ı yükle
+    setTimeout(() => {
+      onNextPuzzle();
+      // Yeni puzzle yüklendikten sonra loading'i kapat
+      setTimeout(() => {
+        setIsLoadingNext(false);
+      }, 500);
+    }, 1500); // 1.5 saniye loading göster
+  }, [onNextPuzzle]);
+
   // Geri butonu için ses efektli wrapper
   const handleBack = () => {
     playExitSound();
@@ -46,7 +111,7 @@ const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
   const [isInteracting, setIsInteracting] = useState(false);
 
   const src = imageSrc || getDefaultPuzzle();
-  const tileSize = boardSize / gridSize;
+  const tileSize = useMemo(() => boardSize / gridSize, [boardSize, gridSize]);
 
   const resetShuffled = (gs) => {
     const total = gs * gs;
@@ -69,7 +134,21 @@ const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [src, gridSize]);
 
-  const isSolved = order.length && order.every((v, i) => v === i);
+  const isSolved = useMemo(() => 
+    order.length && order.every((v, i) => v === i), 
+    [order]
+  );
+
+  // Konfeti efekti - puzzle tamamlandığında
+  useEffect(() => {
+    if (isSolved && order.length > 0) {
+      // Hemen konfeti efektini başlat
+      setTimeout(() => {
+        triggerConfetti();
+      }, 50);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSolved]);
 
   // Timer effect
   useEffect(() => {
@@ -96,7 +175,7 @@ const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
     return () => window.removeEventListener('resize', computeSize);
   }, []);
 
-  const handleSwap = (a, b) => {
+  const handleSwap = useCallback((a, b) => {
     if (a === b || isInteracting || isSolved) return;
     setIsInteracting(true);
     setOrder((prev) => {
@@ -107,9 +186,9 @@ const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
     // unlock shortly after the CSS transition ends
     window.clearTimeout(handleSwap._t);
     handleSwap._t = window.setTimeout(() => setIsInteracting(false), 420);
-  };
+  }, [isInteracting, isSolved]);
 
-  const handleTileClick = (idx) => {
+  const handleTileClick = useCallback((idx) => {
     if (isSolved || isInteracting) return;
     if (selected === null) setSelected(idx);
     else if (selected === idx) setSelected(null);
@@ -117,25 +196,9 @@ const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
       handleSwap(selected, idx);
       setSelected(null);
     }
-  };
+  }, [isSolved, isInteracting, selected, handleSwap]);
 
-  const onDragStart = (e, idx) => {
-    if (isSolved) return e.preventDefault();
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('application/x-puzzle-idx', String(idx));
-    e.dataTransfer.setData('text/plain', String(idx));
-  };
-  const onDragOver = (e) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-  };
-  const onDrop = (e, idx) => {
-    e.preventDefault();
-    if (isSolved || isInteracting) return;
-    const data = e.dataTransfer.getData('application/x-puzzle-idx') || e.dataTransfer.getData('text/plain');
-    const from = parseInt(data, 10);
-    if (!Number.isNaN(from) && from !== idx) handleSwap(from, idx);
-  };
+  // Drag & drop fonksiyonları kaldırıldı - performans için
 
   // Format time as MM:SS
   const formatTime = (seconds) => {
@@ -310,10 +373,51 @@ const PuzzleGame = ({ onBack, imageSrc, muted = false, volume = 0.7 }) => {
               <div className="badge-text">Tamamlandı!</div>
             </div>
           )}
+          
+          {isSolved && onNextPuzzle && (
+            <button 
+              className="next-puzzle-btn"
+              onClick={handleNextPuzzle}
+              title="Sonraki Puzzle"
+              disabled={isLoadingNext}
+            >
+              <svg className="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d="M9 18l6-6-6-6"/>
+              </svg>
+              <span className="btn-text">Sonraki</span>
+            </button>
+          )}
         </div>
 
         {/* Bottom status removed for a cleaner board */}
       </div>
+
+      {/* Konfeti Efekti */}
+      {showConfetti && (
+        <div className="confetti-container">
+          {confettiParticles.map(particle => (
+            <div
+              key={particle.id}
+              className="confetti-particle"
+              style={{
+                left: `${particle.x}%`,
+                backgroundColor: particle.color,
+                width: `${particle.size}px`,
+                height: `${particle.size}px`,
+                transform: `rotate(${particle.rotation}deg)`,
+                animationDelay: `${particle.id * 0.02}s`,
+                animationDuration: '2s'
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Loading Transition */}
+      <LoadingTransition 
+        isVisible={isLoadingNext} 
+        message="Yeni Puzzle Yükleniyor..." 
+      />
     </div>
   );
 };

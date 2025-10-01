@@ -8,10 +8,12 @@ import './App.css';
 import PuzzleSelect from './components/PuzzleSelect';
 import PuzzleGame from './components/PuzzleGame';
 import LoadingTransition from './components/LoadingTransition';
+import Gallery from './components/Gallery';
+import SplashScreen from './components/SplashScreen';
 import elsaImage from './assets/masal boyama/masal boyama1.png.jpg';
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState('home');
+  const [currentScreen, setCurrentScreen] = useState('splash');
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [selectedColoringImage, setSelectedColoringImage] = useState(null);
   const [isFairyTaleMode, setIsFairyTaleMode] = useState(false);
@@ -21,6 +23,7 @@ function App() {
   const [selectedPuzzleImage, setSelectedPuzzleImage] = useState(null);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
+  const [savedArtworks, setSavedArtworks] = useState([]);
 
   // 🌈 Tatlı loading ile sayfa geçişi
   const navigateWithLoading = (targetScreen, message, delay = 2000) => {
@@ -69,6 +72,26 @@ function App() {
     navigateWithLoading('puzzle-game', 'Puzzle hazırlanıyor...');
   };
 
+  // Random puzzle seçme fonksiyonu
+  const getRandomPuzzleImage = () => {
+    try {
+      const ctx = require.context('./assets/puzzle', false, /\.(png|jpe?g|webp)$/i);
+      const keys = ctx.keys();
+      const randomIndex = Math.floor(Math.random() * keys.length);
+      return ctx(keys[randomIndex]);
+    } catch (e) {
+      return null;
+    }
+  };
+
+  const handleNextPuzzle = () => {
+    const newPuzzleImage = getRandomPuzzleImage();
+    if (newPuzzleImage) {
+      setSelectedPuzzleImage(newPuzzleImage);
+      navigateWithLoading('puzzle-game', 'Yeni puzzle yükleniyor...');
+    }
+  };
+
   const handleBackToHome = () => {
     setCurrentScreen('home');
     setSelectedTemplate(null);
@@ -78,8 +101,29 @@ function App() {
     setSelectedPuzzleImage(null);
   };
 
+  // Splash screen tamamlandığında home'a geç
+  const handleSplashComplete = () => {
+    setCurrentScreen('home');
+  };
+
+  const handleOpenGallery = () => {
+    navigateWithLoading('gallery', 'Galeri açılıyor...', 1000);
+  };
+
+  // Resim kaydetme fonksiyonu
+  const handleSaveArtwork = (imageData) => {
+    const newArtwork = {
+      id: Date.now(),
+      imageData: imageData,
+      timestamp: new Date().toLocaleString()
+    };
+    setSavedArtworks(prev => [newArtwork, ...prev]); // Yeni resmi başa ekle
+  };
+
   const renderCurrentScreen = () => {
     switch (currentScreen) {
+      case 'splash':
+        return <SplashScreen onComplete={handleSplashComplete} />;
       case 'home':
         return (
           <HomeScreen 
@@ -92,12 +136,15 @@ function App() {
             muted={isMuted}
             onChangeVolume={setMasterVolume}
             onToggleMute={setIsMuted}
+            savedArtworks={savedArtworks}
+            onOpenGallery={handleOpenGallery}
           />
         );
       case 'freemode':
         return (
           <PaintingCanvas 
             onBack={handleBackToHome} 
+            onSaveArtwork={handleSaveArtwork}
             muted={isMuted}
             volume={masterVolume}
           />
@@ -133,6 +180,7 @@ function App() {
           <PuzzleGame 
             onBack={handleBackToHome} 
             imageSrc={selectedPuzzleImage}
+            onNextPuzzle={handleNextPuzzle}
             muted={isMuted}
             volume={masterVolume}
           />
@@ -143,6 +191,16 @@ function App() {
             onBack={handleBackToHome} 
             imageSrc={selectedColoringImage} 
             isFairyTale={isFairyTaleMode}
+            muted={isMuted}
+            volume={masterVolume}
+            onSaveArtwork={handleSaveArtwork}
+          />
+        );
+      case 'gallery':
+        return (
+          <Gallery 
+            onBack={handleBackToHome} 
+            savedArtworks={savedArtworks}
             muted={isMuted}
             volume={masterVolume}
           />

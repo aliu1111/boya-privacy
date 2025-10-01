@@ -29,7 +29,7 @@ const importAllBalloons = () => {
 };
 const balloonImages = importAllBalloons();
 
-const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStartFairyTaleColoring, onStartPuzzle, volume = 0.7, muted = false, onChangeVolume, onToggleMute }) => {
+const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStartFairyTaleColoring, onStartPuzzle, volume = 0.7, muted = false, onChangeVolume, onToggleMute, savedArtworks = [], onOpenGallery = () => {} }) => {
   const [hoveredButton, setHoveredButton] = useState(null);
   const audioRef = useRef(null);
   const [showFloatingBalloons, setShowFloatingBalloons] = useState(false);
@@ -166,6 +166,22 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
         backgroundRepeat: 'no-repeat'
       }}
     >
+      {/* Gallery FAB */}
+      <button 
+        className="gallery-fab" 
+        onClick={() => {
+          console.log('Galeri butonu tıklandı!');
+          playEnterSound();
+          onOpenGallery();
+        }} 
+        title="Kaydedilenler"
+      >
+        📁
+        {savedArtworks.length > 0 && (
+          <span className="artwork-count">{savedArtworks.length}</span>
+        )}
+      </button>
+      
       {/* Settings FAB */}
       <button className="settings-fab" onClick={() => setShowSettings(true)} title="Ayarlar">
         <img src={settingsIcon} alt="Ayarlar" />

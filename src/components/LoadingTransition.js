@@ -1,11 +1,35 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import './LoadingTransition.css';
 
 const LoadingTransition = ({ isVisible, message = "Yükleniyor..." }) => {
-  if (!isVisible) return null;
+  const [shouldRender, setShouldRender] = useState(isVisible);
+  const [isFadingOut, setIsFadingOut] = useState(false);
+  const timeoutRef = useRef(null);
+
+  useEffect(() => {
+    if (isVisible) {
+      // Göster: hemen render et ve varsa çıkış animasyonunu sıfırla
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      setIsFadingOut(false);
+      setShouldRender(true);
+    } else if (shouldRender) {
+      // Gizle: önce fade-out, sonra DOM'dan kaldır
+      setIsFadingOut(true);
+      timeoutRef.current = setTimeout(() => {
+        setShouldRender(false);
+        setIsFadingOut(false);
+      }, 350); // CSS fadeOut süresi ile aynı
+    }
+
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+    };
+  }, [isVisible, shouldRender]);
+
+  if (!shouldRender) return null;
 
   return (
-    <div className="loading-transition-overlay">
+    <div className={`loading-transition-overlay ${isFadingOut ? 'fade-out' : ''}`}>
       {/* 🌈 Basit Arka Plan */}
       <div className="simple-background">
         <div className="color-splash splash-1"></div>

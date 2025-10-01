@@ -5,6 +5,8 @@
   flex-direction: column;
 }
 
+/* Splash screen animasyonları kaldırıldı */
+
 .App-header {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);

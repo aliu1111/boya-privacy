@@ -18,11 +18,12 @@ const defaultImage = (() => {
   }
 })();
 
-const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, volume = 0.7 }) => {
+const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, volume = 0.7, onSaveArtwork }) => {
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
   const audioRef = useRef(null);
   const [selectedColor, setSelectedColor] = useState('#FF6B9D');
+  const [showSaveMessage, setShowSaveMessage] = useState(false);
 
   // Çıkış sesi çalma fonksiyonu
   const playExitSound = () => {
@@ -481,6 +482,47 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     drawCentered(imageRef.current);
   };
 
+  const saveArtwork = () => {
+    try {
+      const canvas = canvasRef.current;
+      if (!canvas) {
+        console.warn('Canvas mevcut değil - kaydetme iptal edildi');
+        return;
+      }
+      
+      // Şeffaf alanları beyaza çevirip düzleştirerek dışa aktır
+      const exportCanvas = document.createElement('canvas');
+      exportCanvas.width = canvas.width;
+      exportCanvas.height = canvas.height;
+      
+      const exctx = exportCanvas.getContext('2d', { alpha: false });
+      if (!exctx) {
+        console.warn('Export canvas context alınamadı');
+        return;
+      }
+      
+      exctx.fillStyle = '#ffffff';
+      exctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+      exctx.drawImage(canvas, 0, 0);
+      
+      // JPEG ile kaydet: bazı cihazlarda PNG + saydamlık galeri minide koyu görünüm yapıyor
+      const imageData = exportCanvas.toDataURL('image/jpeg', 0.92);
+      
+      // Oyun içine kaydet
+      if (onSaveArtwork) {
+        onSaveArtwork(imageData);
+        
+        // Kaydetme mesajını göster
+        setShowSaveMessage(true);
+        setTimeout(() => setShowSaveMessage(false), 2000); // 2 saniye sonra kaldır
+      }
+    } catch (error) {
+      console.error('Kaydetme hatası:', error);
+      // Hata durumunda kullanıcıya bilgi ver
+      alert('Resim kaydedilirken bir hata oluştu.');
+    }
+  };
+
   return (
     <div 
       className="coloring-screen"
@@ -495,6 +537,18 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
         <button className="floating-back" onClick={handleBack} title="Geri">
           <img src={backIcon} alt="Geri" />
         </button>
+      )}
+      
+      {/* Save Button */}
+      <button className="floating-save" onClick={saveArtwork} title="Kaydet">
+        💾
+      </button>
+      
+      {/* Save Success Message */}
+      {showSaveMessage && (
+        <div className="save-message">
+          <span>✅ Resim kaydedildi!</span>
+        </div>
       )}
       {/* Bu sayfada üst araç çubuğu yok */}
 

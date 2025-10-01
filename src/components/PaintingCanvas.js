@@ -5,7 +5,7 @@ import brushImage from '../assets/brush/brush.png.jpg';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 
-const PaintingCanvas = ({ onBack, muted = false, volume = 0.7 }) => {
+const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) => {
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentColor, setCurrentColor] = useState('#FF6B6B');
@@ -14,6 +14,7 @@ const PaintingCanvas = ({ onBack, muted = false, volume = 0.7 }) => {
 
   // Mini boyut seçici (popover)
   const [showSizePicker, setShowSizePicker] = useState(false);
+  const [showSaveMessage, setShowSaveMessage] = useState(false);
 
   // Çıkış sesi çalma fonksiyonu
   const playExitSound = () => {
@@ -203,10 +204,25 @@ const PaintingCanvas = ({ onBack, muted = false, volume = 0.7 }) => {
 
   const saveArtwork = () => {
     const canvas = canvasRef.current;
-    const link = document.createElement('a');
-    link.download = 'benim-sanat-eserim.png';
-    link.href = canvas.toDataURL();
-    link.click();
+    // Dışa aktarırken zemin beyaz ve saydamlık yok
+    const exportCanvas = document.createElement('canvas');
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const exctx = exportCanvas.getContext('2d');
+    exctx.fillStyle = '#ffffff';
+    exctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    exctx.drawImage(canvas, 0, 0);
+    // JPEG kullanarak küçük dosya ve düz renkler elde et
+    const imageData = exportCanvas.toDataURL('image/jpeg', 0.92);
+    
+    // Sadece oyun içine kaydet (indirme yok)
+    if (onSaveArtwork) {
+      onSaveArtwork(imageData);
+      
+      // Kaydetme mesajını göster
+      setShowSaveMessage(true);
+      setTimeout(() => setShowSaveMessage(false), 2000); // 2 saniye sonra kaldır
+    }
   };
 
   return (
@@ -233,8 +249,15 @@ const PaintingCanvas = ({ onBack, muted = false, volume = 0.7 }) => {
           <button className="action-btn back" onClick={handleBack}>⟵</button>
         )}
         <button className="action-btn clear" onClick={clearCanvas}>⟲</button>
-        <button className="action-btn save" onClick={saveArtwork}>⬇</button>
+        <button className="action-btn save" onClick={saveArtwork}>💾</button>
       </div>
+      
+      {/* Kaydetme mesajı */}
+      {showSaveMessage && (
+        <div className="save-message">
+          ✅ Fotoğraf Kaydedildi!
+        </div>
+      )}
 
       {/* Sağ tarafta dikey renkli fırçalar */}
       <div className="paint-brushes-container">

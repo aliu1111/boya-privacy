@@ -1,0 +1,262 @@
+/* Splash Screen Ana Container */
+.splash-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 10000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  animation: splashFadeIn 0.5s ease-out;
+  background: #f0f8ff; /* HomeScreen ile uyumlu açık mavi fallback */
+}
+
+.splash-screen.fade-out {
+  animation: splashFadeOut 0.8s ease-in-out forwards;
+}
+
+/* Büyük Arka Plan Resmi */
+.splash-background-image {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.background-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.image-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+/* Ana İçerik - Sadece Loading Bar */
+.splash-content {
+  position: absolute;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  width: 80%;
+  max-width: 400px;
+}
+
+/* Gereksiz CSS kaldırıldı - sadece arka plan resmi ve loading bar */
+
+/* Loading Container */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+  width: 300px;
+  transition: all 0.5s ease;
+}
+
+.loading-container.completed {
+  transform: scale(1.05);
+}
+
+/* Loading Bar */
+.loading-bar-background {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.loading-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, 
+    #FF6B9D 0%, 
+    #4ECDC4 25%, 
+    #45B7D1 50%, 
+    #96CEB4 75%, 
+    #FECA57 100%
+  );
+  border-radius: 10px;
+  transition: width 0.3s ease, box-shadow 0.5s ease;
+  position: relative;
+  box-shadow: 0 2px 8px rgba(255, 107, 157, 0.4);
+}
+
+.loading-bar-fill.completed {
+  box-shadow: 
+    0 4px 16px rgba(255, 107, 157, 0.6),
+    0 0 20px rgba(76, 205, 196, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  animation: completionGlow 1s ease-in-out;
+}
+
+.loading-bar-shine {
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, 
+    transparent 0%, 
+    rgba(255, 255, 255, 0.4) 50%, 
+    transparent 100%
+  );
+  animation: shineMove 2s ease-in-out infinite;
+}
+
+/* Loading Text */
+.loading-text {
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+  animation: textPulse 1.5s ease-in-out infinite;
+}
+
+/* Dekoratif Elementler */
+.decorative-elements {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.floating-circle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.6;
+  animation: floatAround 8s ease-in-out infinite;
+}
+
+.circle-1 {
+  width: 60px;
+  height: 60px;
+  background: rgba(255, 107, 157, 0.3);
+  top: 20%;
+  left: 10%;
+  animation-delay: 0s;
+}
+
+.circle-2 {
+  width: 80px;
+  height: 80px;
+  background: rgba(78, 205, 196, 0.3);
+  top: 70%;
+  right: 15%;
+  animation-delay: 2s;
+}
+
+.circle-3 {
+  width: 50px;
+  height: 50px;
+  background: rgba(69, 183, 209, 0.3);
+  bottom: 30%;
+  left: 20%;
+  animation-delay: 4s;
+}
+
+.circle-4 {
+  width: 70px;
+  height: 70px;
+  background: rgba(150, 206, 180, 0.3);
+  top: 15%;
+  right: 25%;
+  animation-delay: 6s;
+}
+
+/* Animasyonlar */
+@keyframes splashFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes splashFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Gereksiz animasyonlar kaldırıldı */
+
+/* Completion Glow Animasyonu */
+@keyframes completionGlow {
+  0% {
+    box-shadow: 0 2px 8px rgba(255, 107, 157, 0.4);
+  }
+  50% {
+    box-shadow: 
+      0 6px 20px rgba(255, 107, 157, 0.8),
+      0 0 30px rgba(76, 205, 196, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  }
+  100% {
+    box-shadow: 
+      0 4px 16px rgba(255, 107, 157, 0.6),
+      0 0 20px rgba(76, 205, 196, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  }
+}
+
+@keyframes shineMove {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes textPulse {
+  0%, 100% {
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Floating animasyonu kaldırıldı */
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .splash-content {
+    width: 90%;
+    bottom: 60px;
+  }
+}
+
+@media (max-width: 480px) {
+  .splash-content {
+    width: 95%;
+    bottom: 40px;
+  }
+  
+  .loading-text {
+    font-size: 1rem;
+  }
+}

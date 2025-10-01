@@ -21,7 +21,7 @@
   height: min(85vh, 900px);
   max-width: 95vw;
   max-height: 90vh;
-  transform: translateY(20px); /* 20 piksel aşağı */
+  transform: translate(110px, 20px); /* Biraz daha sağa alındı */
 }
 
 .painting-canvas {
@@ -78,6 +78,45 @@
 
 .action-btn:active {
   transform: translateY(0px) scale(0.95);
+}
+
+/* Save Message */
+.save-message {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  color: white;
+  padding: 15px 25px;
+  border-radius: 25px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  z-index: 100;
+  box-shadow: 0 10px 30px rgba(76, 175, 80, 0.4);
+  animation: saveMessageShow 2s ease-out forwards;
+}
+
+@keyframes saveMessageShow {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+  40% {
+    transform: translate(-50%, -50%) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.9);
+  }
 }
 
 /* Paint brushes container - right side */
