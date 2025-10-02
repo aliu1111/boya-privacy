@@ -27,13 +27,15 @@ function App() {
 
   // 🌈 Tatlı loading ile sayfa geçişi
   const navigateWithLoading = (targetScreen, message, delay = 2000) => {
+    // Önce loader'ı göster, sonraki çizimde ekranı değiştir
     setIsLoading(true);
     setLoadingMessage(message);
-    
-    setTimeout(() => {
-      setCurrentScreen(targetScreen);
-      setIsLoading(false);
-    }, delay);
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        setCurrentScreen(targetScreen);
+        setIsLoading(false);
+      }, delay);
+    });
   };
 
   const handleStartFreeMode = () => {
@@ -93,12 +95,13 @@ function App() {
   };
 
   const handleBackToHome = () => {
-    setCurrentScreen('home');
+    // Geri dönüşte önce kısa bir loading göster, sonra ana sayfayı aç
     setSelectedTemplate(null);
     setSelectedColoringImage(null);
     setIsFairyTaleMode(false);
     setCustomColoringImages(null);
     setSelectedPuzzleImage(null);
+    navigateWithLoading('home', 'Loading...', 1200);
   };
 
   // Splash screen tamamlandığında home'a geç

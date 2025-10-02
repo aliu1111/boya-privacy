@@ -331,8 +331,8 @@
 /* Artworks Grid */
 .artworks-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); /* Kartları büyüt */
+  gap: 22px;
   max-width: 1200px;
   margin: 0 auto;
 }
@@ -392,10 +392,11 @@
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: scale(1.06); /* Resmi biraz daha büyük göster */
 }
 
 .artwork-card:hover .artwork-image {
-  transform: scale(1.1);
+  transform: scale(1.12);
 }
 
 .artwork-number {
@@ -475,7 +476,7 @@
 
 /* Artwork Info */
 .artwork-info {
-  padding: 20px;
+  padding: 16px; /* Alt metin alanını biraz daralt - resim daha belirgin */
   text-align: center;
 }
 

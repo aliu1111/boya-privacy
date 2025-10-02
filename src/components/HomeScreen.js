@@ -7,7 +7,7 @@ import leafImage from '../assets/homebackgorund/leaf.png.png';
 import greenTeaImage from '../assets/homebackgorund/green-tea.png.png';
 import mapleLeafImage from '../assets/homebackgorund/maple-leaf.png.png';
 import sunImage from '../assets/homebackgorund/sun.png.png';
-import settingsIcon from '../assets/button/icon_0_1.png';
+// settings icon removed; using a minimal text glyph instead
 import SettingsModal from './SettingsModal';
 // Yeni buton background resimleri
 import serbestBoyamaImage from '../assets/homebackgorund/serbest-boyama.png.jpg';
@@ -18,16 +18,7 @@ import homeMusic from '../assets/homeses/homeses.mp3';
 // Ses efektleri
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
-// Balonları dinamik çekmek için require.context
-const importAllBalloons = () => {
-  try {
-    const ctx = require.context('../assets/balon', false, /\.(png|jpe?g|webp)$/i);
-    return ctx.keys().map((k) => ctx(k));
-  } catch (e) {
-    return [];
-  }
-};
-const balloonImages = importAllBalloons();
+// Balonlar devre dışı
 
 const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStartFairyTaleColoring, onStartPuzzle, volume = 0.7, muted = false, onChangeVolume, onToggleMute, savedArtworks = [], onOpenGallery = () => {} }) => {
   const [hoveredButton, setHoveredButton] = useState(null);
@@ -130,31 +121,7 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
     };
   }, [volume, muted]);
 
-  // Balonların nadiren çıkması için rastgele zamanlayıcı
-  useEffect(() => {
-    let isMounted = true;
-    let timeoutId;
-    const scheduleNext = () => {
-      // 12-24 saniye arasında bekle, sonra 4-6 saniye göster
-      const waitMs = Math.floor(12000 + Math.random() * 12000);
-      timeoutId = setTimeout(() => {
-        if (!isMounted) return;
-        setShowFloatingBalloons(true);
-        const visibleMs = Math.floor(4000 + Math.random() * 2000);
-        const hideId = setTimeout(() => {
-          if (!isMounted) return;
-          setShowFloatingBalloons(false);
-          scheduleNext();
-        }, visibleMs);
-        return () => clearTimeout(hideId);
-      }, waitMs);
-    };
-    scheduleNext();
-    return () => {
-      isMounted = false;
-      if (timeoutId) clearTimeout(timeoutId);
-    };
-  }, []);
+  // Balon planlayıcı devre dışı (görünmesini istemiyoruz)
 
   return (
     <div 
@@ -176,16 +143,14 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
         }} 
         title="Kaydedilenler"
       >
-        📁
+        🖼️
         {savedArtworks.length > 0 && (
           <span className="artwork-count">{savedArtworks.length}</span>
         )}
       </button>
       
       {/* Settings FAB */}
-      <button className="settings-fab" onClick={() => setShowSettings(true)} title="Ayarlar">
-        <img src={settingsIcon} alt="Ayarlar" />
-      </button>
+      <button className="settings-fab" onClick={() => setShowSettings(true)} title="Ayarlar">⚙️</button>
       {/* Background Scene */}
       <div className="background-scene">
         <div className="sun-container">
@@ -263,14 +228,7 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
         </div>
       </div>
 
-      {/* Floating balloons from bottom to top, occasionally */}
-      {balloonImages.length > 0 && showFloatingBalloons && (
-        <div className="balloons-float" aria-hidden="true">
-          {Array.from({ length: Math.min(2, balloonImages.length) }).map((_, i) => (
-            <img key={i} src={balloonImages[i % balloonImages.length]} alt="Balon" className={`balloon-float bf-${i + 1}`} />
-          ))}
-        </div>
-      )}
+      {/* Balonlar kaldırıldı */}
 
       {/* Animated Butterflies overlay (above content) */}
       <div className="butterflies" aria-hidden="true">
