@@ -11,9 +11,11 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
   const [currentColor, setCurrentColor] = useState('#FF6B6B');
   const [brushSize, setBrushSize] = useState(10);
   const [brushType, setBrushType] = useState('round');
+  const ERASER_MULTIPLIER = 1.3; // Silgi eşiğini biraz artır
 
   // Mini boyut seçici (popover)
   const [showSizePicker, setShowSizePicker] = useState(false);
+  const [showColorPalette, setShowColorPalette] = useState(false);
   const [showSaveMessage, setShowSaveMessage] = useState(false);
 
   // Çıkış sesi çalma fonksiyonu
@@ -102,25 +104,12 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
   const rafIdRef = useRef(null);
 
   const flushStroke = () => {
-    if (!lastPointRef.current) return;
-    const { x, y, color, size, type } = lastPointRef.current;
-    const context = canvasRef.current.getContext('2d');
-    context.strokeStyle = color;
-    context.lineWidth = size;
-    context.globalCompositeOperation = 'source-over';
-    if (type === 'round') {
-      context.lineCap = 'round';
-      context.lineJoin = 'round';
-    } else {
-      context.lineCap = 'square';
-      context.lineJoin = 'miter';
+    // Bu fonksiyon artık kullanılmıyor çünkü draw fonksiyonunda direkt işlem yapıyoruz
+    if (rafIdRef.current) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
     }
-    context.lineTo(x, y);
-    context.stroke();
-    context.beginPath();
-    context.moveTo(x, y);
     lastPointRef.current = null;
-    rafIdRef.current = null;
   };
 
   const scheduleFlush = () => {
@@ -136,51 +125,103 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
     const context = canvasRef.current.getContext('2d');
     context.beginPath();
     context.moveTo(x, y);
-    // Başlangıç noktasını doldur (özellikle yavaş hareketlerde boşluk olmasın)
-    context.fillStyle = currentColor;
-    if (brushType === 'round') {
-      context.beginPath();
-      context.arc(x, y, Math.max(1, brushSize / 2), 0, Math.PI * 2);
-      context.fill();
-      context.beginPath();
-      context.moveTo(x, y);
+    
+    if (brushType === 'eraser') {
+      // Silgi modu: beyaz ile boyayarak sil
+      context.globalCompositeOperation = 'source-over';
+      context.fillStyle = '#ffffff';
+      context.strokeStyle = '#ffffff';
     } else {
-      context.fillRect(x - brushSize / 2, y - brushSize / 2, brushSize, brushSize);
-      context.beginPath();
-      context.moveTo(x, y);
+      // Normal çizim modu
+      context.globalCompositeOperation = 'source-over';
+      context.fillStyle = currentColor;
+      context.strokeStyle = currentColor;
     }
+    
+    const effectiveSize = brushType === 'eraser' ? Math.ceil(brushSize * ERASER_MULTIPLIER) : brushSize;
+    context.lineWidth = effectiveSize;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    
+    // Başlangıç noktası
+    context.beginPath();
+    context.arc(x, y, effectiveSize / 2, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.moveTo(x, y);
+    lastPointRef.current = { x, y };
   };
 
   const draw = (e) => {
     if (!isDrawing) return;
     e.preventDefault();
-    
     const { x, y } = getCoordinates(e);
-    lastPointRef.current = { x, y, color: currentColor, size: brushSize, type: brushType };
-    scheduleFlush();
+    const context = canvasRef.current.getContext('2d');
+
+    // Stil ayarları
+    if (brushType === 'eraser') {
+      context.globalCompositeOperation = 'source-over';
+      context.strokeStyle = '#ffffff';
+      context.lineWidth = Math.ceil(brushSize * ERASER_MULTIPLIER);
+    } else {
+      context.globalCompositeOperation = 'source-over';
+      context.strokeStyle = currentColor;
+      context.lineWidth = brushSize;
+    }
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+
+    // Pürüzsüzleştirme: quadratic Bezier
+    const last = lastPointRef.current;
+    if (!last) {
+      context.beginPath();
+      context.moveTo(x, y);
+      lastPointRef.current = { x, y };
+      return;
+    }
+    const midX = (last.x + x) / 2;
+    const midY = (last.y + y) / 2;
+    context.quadraticCurveTo(last.x, last.y, midX, midY);
+    context.stroke();
+    context.beginPath();
+    context.moveTo(midX, midY);
+    lastPointRef.current = { x, y };
   };
 
   const stopDrawing = (e) => {
     if (e) e.preventDefault();
     setIsDrawing(false);
+    
+    // Canvas context'i temizle
+    const context = canvasRef.current?.getContext('2d');
+    if (context) {
+      context.beginPath();
+    }
+    
     if (rafIdRef.current) {
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
-      flushStroke();
     }
-    const context = canvasRef.current.getContext('2d');
-    context.beginPath();
+    lastPointRef.current = null;
   };
 
-  // Boyut popover'ını kapatmak için dışa tıklama ve ESC
+  // Boyut / Renk popover'larını kapatmak için dışa tıklama ve ESC
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') setShowSizePicker(false); };
-    const onClick = (e) => {
-      const el = document.querySelector('.size-popover');
-      if (!el) return;
-      if (!el.contains(e.target)) setShowSizePicker(false);
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        setShowSizePicker(false);
+        setShowColorPalette(false);
+      }
     };
-    if (showSizePicker) {
+    const onClick = (e) => {
+      const sizeEl = document.querySelector('.size-popover');
+      const colorEl = document.querySelector('.color-popover');
+      const clickedInsideSize = sizeEl && sizeEl.contains(e.target);
+      const clickedInsideColor = colorEl && colorEl.contains(e.target);
+      if (!clickedInsideSize) setShowSizePicker(false);
+      if (!clickedInsideColor) setShowColorPalette(false);
+    };
+    if (showSizePicker || showColorPalette) {
       document.addEventListener('keydown', onKey);
       document.addEventListener('mousedown', onClick);
     }
@@ -188,7 +229,7 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
       document.removeEventListener('keydown', onKey);
       document.removeEventListener('mousedown', onClick);
     };
-  }, [showSizePicker]);
+  }, [showSizePicker, showColorPalette]);
 
   const openSizePickerNear = (e) => {
     // Artık sabit konumda; sadece göster
@@ -259,27 +300,44 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
         </div>
       )}
 
-      {/* Sağ tarafta dikey renkli fırçalar */}
-      <div className="paint-brushes-container">
-        {colors.map((color) => (
-          <div
-            key={color}
-            className={`paint-color-brush ${currentColor === color ? 'selected' : ''}`}
-            onClick={(e) => { setCurrentColor(color); openSizePickerNear(e); }}
-            title={`Renk: ${color}`}
-          >
-            <div className="paint-brush-wrapper">
-              <img
-                src={brushImage}
-                alt="Fırça"
-                className="paint-brush-image"
-                style={{
-                  filter: `hue-rotate(${getHueRotation(color)}deg) saturate(1.5) brightness(0.9)`
-                }}
-              />
-            </div>
-          </div>
-        ))}
+      {/* Sağ tarafta kalem ve araçlar */}
+      <div className="drawing-tools-container">
+        {/* Kalem */}
+        <div className="tool-item">
+          <div 
+            className={`pen-icon ${brushType === 'round' ? 'active' : ''}`}
+            onClick={() => { setBrushType('round'); setShowColorPalette((v) => !v); }}
+            title="Kalem"
+          >✏️</div>
+        </div>
+        
+        {/* Kalınlık seçimi - 3 yuvarlak daire */}
+        <div className="thickness-selector">
+          <div 
+            className={`thickness-circle small ${brushSize <= 8 ? 'active' : ''}`}
+            onClick={() => setBrushSize(5)}
+            title="İnce uç"
+          ></div>
+          <div 
+            className={`thickness-circle medium ${brushSize > 8 && brushSize <= 20 ? 'active' : ''}`}
+            onClick={() => setBrushSize(15)}
+            title="Orta uç"
+          ></div>
+          <div 
+            className={`thickness-circle large ${brushSize > 20 ? 'active' : ''}`}
+            onClick={() => setBrushSize(30)}
+            title="Kalın uç"
+          ></div>
+        </div>
+        
+        {/* Silgi */}
+        <div className="tool-item">
+          <div 
+            className={`eraser-icon ${brushType === 'eraser' ? 'active' : ''}`}
+            onClick={() => setBrushType('eraser')}
+            title="Silgi"
+          >🧽</div>
+        </div>
       </div>
 
       {/* Mini boyut seçici */}
@@ -324,6 +382,28 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
           <div className="mini-brush-type">
             <button className={`mini-type ${brushType === 'round' ? 'active' : ''}`} onClick={() => setBrushType('round')} title="Yuvarlak">●</button>
             <button className={`mini-type ${brushType === 'square' ? 'active' : ''}`} onClick={() => setBrushType('square')} title="Kare">■</button>
+          </div>
+        </div>
+      )}
+
+      {/* Renk paleti popover */}
+      {showColorPalette && (
+        <div className="color-popover">
+          <div className="color-header">
+            <span className="color-title">🎨 Renk Seç</span>
+            <span className="color-value-badge" style={{ background: currentColor }} />
+            <button className="color-close" onClick={() => setShowColorPalette(false)}>✕</button>
+          </div>
+          <div className="color-grid">
+            {colors.map((c) => (
+              <button
+                key={c}
+                className={`color-swatch ${currentColor === c ? 'active' : ''}`}
+                style={{ backgroundColor: c }}
+                onClick={() => { setCurrentColor(c); setBrushType('round'); setShowColorPalette(false); }}
+                title={c}
+              />
+            ))}
           </div>
         </div>
       )}
