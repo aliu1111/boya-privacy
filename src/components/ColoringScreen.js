@@ -1,8 +1,7 @@
-import backIcon from '../assets/button/icon_1_0.png';
+// back button uses standard arrow + label like other pages
 import React, { useState, useRef, useEffect } from 'react';
 import './ColoringScreen.css';
 import brushImage from '../assets/brush/brush.png.jpg';
-import backgroundImage from '../assets/background/background.png.jpg';
 import fairyTaleVoice from '../assets/seslendirme/masal boyama1.png.mp3';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
@@ -22,6 +21,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
   const audioRef = useRef(null);
+  const undoImageRef = useRef(null); // tek adım geri alma için snapshot
   const [selectedColor, setSelectedColor] = useState('#FF6B9D');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
 
@@ -237,6 +237,13 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    // Geri alma için mevcut görüntünün bir kopyasını sakla (tek adım)
+    try {
+      undoImageRef.current = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
+    } catch (e) {
+      // Eski tarayıcılar için yedek
+      undoImageRef.current = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    }
     const data = imageData.data;
     
     // Başlangıç pikselini al ve sınırları kontrol et
@@ -523,25 +530,42 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     }
   };
 
+  const undoLastAction = () => {
+    try {
+      const canvas = canvasRef.current;
+      const ctx = canvas.getContext('2d');
+      if (undoImageRef.current) {
+        ctx.putImageData(undoImageRef.current, 0, 0);
+        // Sadece tek adım geri alma: bir kez kullandıktan sonra temizle
+        undoImageRef.current = null;
+      }
+    } catch (err) {
+      // geri alma sırasında sorun olursa sessizce geç
+    }
+  };
+
   return (
     <div 
       className="coloring-screen"
       style={{
-        backgroundImage: `url(${backgroundImage})`,
-        backgroundSize: 'cover',
-        backgroundPosition: 'center',
-        backgroundRepeat: 'no-repeat'
+        background: 'linear-gradient(180deg, #f9fbff 0%, #eef3ff 100%)'
       }}
     >
       {onBack && (
-        <button className="floating-back" onClick={handleBack} title="Geri">
-          <img src={backIcon} alt="Geri" />
-        </button>
+        <button className="floating-back" onClick={handleBack} title="Geri">⟵</button>
       )}
       
       {/* Save Button */}
       <button className="floating-save" onClick={saveArtwork} title="Kaydet">
-        💾
+        ✓
+      </button>
+      {/* Clear/Reset Button */}
+      <button className="floating-clear" onClick={resetImage} title="Temizle">
+        🗑️
+      </button>
+      {/* Undo Button */}
+      <button className="floating-undo" onClick={undoLastAction} title="Geri Al">
+        ↶
       </button>
       
       {/* Save Success Message */}
