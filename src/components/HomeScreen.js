@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import './HomeScreen.css';
 import characterImage from '../assets/character/character.png.png';
 import homeBackgroundImage from '../assets/homebackgorund/home.png.jpg';
@@ -14,7 +14,6 @@ import serbestBoyamaImage from '../assets/homebackgorund/serbest-boyama.png.jpg'
 import boyamaImage from '../assets/homebackgorund/boyama.png.jpg';
 import masalBoyamaImage from '../assets/homebackgorund/masal.boyama.jpg';
 import puzzleImage from '../assets/homebackgorund/puzzle.png.jpg';
-import homeMusic from '../assets/homeses/homeses.mp3';
 // Ses efektleri
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
@@ -22,7 +21,6 @@ import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 
 const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStartFairyTaleColoring, onStartPuzzle, volume = 0.7, muted = false, onChangeVolume, onToggleMute, savedArtworks = [], onOpenGallery = () => {} }) => {
   const [hoveredButton, setHoveredButton] = useState(null);
-  const audioRef = useRef(null);
   const [showFloatingBalloons, setShowFloatingBalloons] = useState(false);
 
   // Farklı yaprak türleri
@@ -103,23 +101,6 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
 
-  // Ev müziğini başlat/durdur ve sesini uygula
-  useEffect(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(homeMusic);
-      audioRef.current.loop = true;
-    }
-    const audio = audioRef.current;
-    audio.volume = muted ? 0 : Math.min(1, Math.max(0, volume));
-    const tryPlay = async () => {
-      try { await audio.play(); } catch (_) { /* autoplay engellenirse sessiz geç */ }
-    };
-    tryPlay();
-    return () => {
-      // HomeScreen unmount olsa bile müzik sadece bu ekranda çalsın
-      try { audio.pause(); } catch {}
-    };
-  }, [volume, muted]);
 
   // Balon planlayıcı devre dışı (görünmesini istemiyoruz)
 

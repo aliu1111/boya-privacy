@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import HomeScreen from './components/HomeScreen';
 import PaintingCanvas from './components/PaintingCanvas';
 import TemplateCanvas from './components/TemplateCanvas';
@@ -11,6 +11,7 @@ import LoadingTransition from './components/LoadingTransition';
 import Gallery from './components/Gallery';
 import SplashScreen from './components/SplashScreen';
 import elsaImage from './assets/masal boyama/masal boyama1.png.jpg';
+import gameMusic from './assets/homeses/homeses.mp3';
 
 function App() {
   const [currentScreen, setCurrentScreen] = useState('splash');
@@ -24,6 +25,45 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
   const [savedArtworks, setSavedArtworks] = useState([]);
+  
+  // Oyun müziği için ref
+  const gameMusicRef = useRef(null);
+
+  // Oyun müziğini başlat ve sürekli çal
+  useEffect(() => {
+    if (!gameMusicRef.current) {
+      gameMusicRef.current = new Audio(gameMusic);
+      gameMusicRef.current.loop = true;
+    }
+    
+    const audio = gameMusicRef.current;
+    audio.volume = isMuted ? 0 : Math.min(1, Math.max(0, masterVolume));
+    
+    // Splash screen'den sonra müziği başlat
+    if (currentScreen !== 'splash') {
+      const tryPlay = async () => {
+        try { 
+          await audio.play(); 
+        } catch (err) { 
+          // Autoplay engellenirse sessiz geç
+          console.log('Oyun müziği autoplay engellendi');
+        }
+      };
+      tryPlay();
+    } else {
+      // Splash screen'de müziği durdur
+      try { 
+        audio.pause(); 
+      } catch (err) {}
+    }
+    
+    return () => {
+      // Component unmount olduğunda müziği durdur
+      try { 
+        audio.pause(); 
+      } catch (err) {}
+    };
+  }, [masterVolume, isMuted, currentScreen]);
 
   // 🌈 Tatlı loading ile sayfa geçişi
   const navigateWithLoading = (targetScreen, message, delay = 2000) => {
