@@ -1324,62 +1324,77 @@ select:focus {
   scrollbar-width: none; /* Firefox */
 }
 
-/* Scroll Indicator - Daha belirgin ve büyük */
+/* Scroll Indicator - İnce çizgi şeklinde */
 .scroll-indicator {
   position: fixed;
-  right: 50px; /* Fırça alanının tam yanında */
-  bottom: 50px; /* Daha yukarıda */
-  width: 120px; /* Çok daha büyük */
-  height: 60px; /* Dikdörtgen şekil */
-  background: linear-gradient(135deg, #FF6B9D, #FF4081);
-  border-radius: 30px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  z-index: 50;
+  right: 135px; /* Fırça alanının ortasında */
+  bottom: 0px; /* En alta */
+  width: 3px; /* İnce çizgi */
+  height: 80px; /* Uzun çizgi */
+  background: linear-gradient(to top, #FF6B9D, rgba(255, 107, 157, 0.3));
+  z-index: 30;
   pointer-events: none;
-  box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
-  border: 3px solid white;
-  animation: scrollPulse 1.5s ease-in-out infinite;
-  backdrop-filter: blur(15px);
+  animation: scrollLineGlow 2s ease-in-out infinite;
 }
 
-.scroll-indicator-text {
-  color: white;
-  font-size: 0.8rem;
-  font-weight: bold;
-  margin-bottom: 2px;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+.scroll-indicator::before {
+  content: '';
+  position: absolute;
+  bottom: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #FF6B9D;
+  animation: scrollArrowPulse 1.5s ease-in-out infinite;
 }
 
-.scroll-indicator-arrow {
-  font-size: 1.8rem;
-  color: white;
-  animation: scrollBounce 1s ease-in-out infinite;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+.scroll-indicator::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 8px;
+  height: 8px;
+  background: #FF6B9D;
+  border-radius: 50%;
+  animation: scrollDotPulse 2s ease-in-out infinite;
 }
 
-/* Scroll göstergesi animasyonları - Daha belirgin */
-@keyframes scrollPulse {
+/* İnce çizgi animasyonları */
+@keyframes scrollLineGlow {
   0%, 100% {
-    transform: scale(1);
-    opacity: 0.9;
-    box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+    opacity: 0.6;
+    box-shadow: 0 0 5px rgba(255, 107, 157, 0.3);
   }
   50% {
-    transform: scale(1.15);
     opacity: 1;
-    box-shadow: 0 12px 35px rgba(255, 107, 157, 0.6);
+    box-shadow: 0 0 15px rgba(255, 107, 157, 0.6);
   }
 }
 
-@keyframes scrollBounce {
+@keyframes scrollArrowPulse {
   0%, 100% {
-    transform: translateY(0px);
+    opacity: 0.7;
+    transform: translateX(-50%) translateY(0px);
   }
   50% {
-    transform: translateY(8px);
+    opacity: 1;
+    transform: translateX(-50%) translateY(3px);
+  }
+}
+
+@keyframes scrollDotPulse {
+  0%, 100% {
+    opacity: 0.8;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.3);
   }
 }
 
@@ -1783,52 +1798,48 @@ select:focus {
 
 /* Removed pencil float animation for cleaner look */
 
-/* Scroll Indicator Responsive - Daha belirgin */
+/* Scroll Indicator Responsive - İnce çizgi */
 @media (max-width: 1024px) {
   .scroll-indicator {
-    right: 30px;
-    width: 100px;
-    height: 50px;
-  }
-  
-  .scroll-indicator-text {
-    font-size: 0.7rem;
-  }
-  
-  .scroll-indicator-arrow {
-    font-size: 1.5rem;
+    right: 85px;
+    height: 70px;
   }
 }
 
 @media (max-width: 768px) {
   .scroll-indicator {
-    right: 25px;
-    width: 90px;
-    height: 45px;
+    right: 75px;
+    height: 60px;
   }
   
-  .scroll-indicator-text {
-    font-size: 0.65rem;
+  .scroll-indicator::before {
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #FF6B9D;
   }
   
-  .scroll-indicator-arrow {
-    font-size: 1.3rem;
+  .scroll-indicator::after {
+    width: 6px;
+    height: 6px;
   }
 }
 
 @media (max-width: 480px) {
   .scroll-indicator {
-    right: 20px;
-    width: 80px;
-    height: 40px;
+    right: 70px;
+    height: 50px;
+    width: 2px;
   }
   
-  .scroll-indicator-text {
-    font-size: 0.6rem;
+  .scroll-indicator::before {
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid #FF6B9D;
   }
   
-  .scroll-indicator-arrow {
-    font-size: 1.2rem;
+  .scroll-indicator::after {
+    width: 5px;
+    height: 5px;
   }
 }
 
