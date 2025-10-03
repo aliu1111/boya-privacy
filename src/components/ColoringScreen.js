@@ -679,8 +679,6 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
           </div>
         </div>
         
-        {/* Scroll Indicator - İnce çizgi şeklinde */}
-        <div className="scroll-indicator"></div>
       </main>
 
       {/* Hikaye Modal */}

@@ -125,7 +125,6 @@
   font-size: 1.1rem;
   font-weight: 600;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
-  font-family: 'Comic Sans MS', cursive, sans-serif;
   animation: textPulse 1.5s ease-in-out infinite;
 }
 

@@ -1,0 +1,78 @@
+.orientation-warning {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  color: white;
+}
+
+.phone-animation {
+  margin-bottom: 40px;
+}
+
+.phone-rotate {
+  animation: rotatePhone 2s ease-in-out infinite;
+}
+
+.phone-body {
+  width: 80px;
+  height: 140px;
+  background: #333;
+  border-radius: 16px;
+  border: 2px solid #555;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.phone-screen {
+  width: 60px;
+  height: 100px;
+  background: #000;
+  border-radius: 8px;
+  border: 1px solid #444;
+}
+
+.message {
+  font-size: 1.5rem;
+  font-weight: 300;
+  color: #fff;
+  text-align: center;
+}
+
+@keyframes rotatePhone {
+  0% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(90deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 480px) {
+  .phone-body {
+    width: 70px;
+    height: 120px;
+  }
+  
+  .phone-screen {
+    width: 50px;
+    height: 85px;
+  }
+  
+  .message {
+    font-size: 1.3rem;
+  }
+}

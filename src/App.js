@@ -10,11 +10,12 @@ import PuzzleGame from './components/PuzzleGame';
 import LoadingTransition from './components/LoadingTransition';
 import Gallery from './components/Gallery';
 import SplashScreen from './components/SplashScreen';
+import OrientationWarning from './components/OrientationWarning';
 // Masal boyama resimleri dinamik olarak yüklenecek
 import gameMusic from './assets/homeses/homeses.mp3';
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState('splash');
+  const [currentScreen, setCurrentScreen] = useState('orientation');
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [selectedColoringImage, setSelectedColoringImage] = useState(null);
   const [isFairyTaleMode, setIsFairyTaleMode] = useState(false);
@@ -157,6 +158,11 @@ function App() {
     navigateWithLoading('home', 'Loading...', 1200);
   };
 
+  // Orientation warning tamamlandığında splash'e geç
+  const handleOrientationComplete = () => {
+    setCurrentScreen('splash');
+  };
+
   // Splash screen tamamlandığında home'a geç
   const handleSplashComplete = () => {
     setCurrentScreen('home');
@@ -178,6 +184,8 @@ function App() {
 
   const renderCurrentScreen = () => {
     switch (currentScreen) {
+      case 'orientation':
+        return <OrientationWarning onComplete={handleOrientationComplete} />;
       case 'splash':
         return <SplashScreen onComplete={handleSplashComplete} />;
       case 'home':
