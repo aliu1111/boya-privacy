@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.boyaapp.app',
+  appId: 'com.puzzlepaint.app',
   appName: 'PuzzlePaint',
   webDir: 'build',
   plugins: {

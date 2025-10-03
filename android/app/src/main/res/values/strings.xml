@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">PuzzlePaint</string>
     <string name="title_activity_main">PuzzlePaint</string>
-    <string name="package_name">com.boyaapp.app</string>
-    <string name="custom_url_scheme">com.boyaapp.app</string>
+    <string name="package_name">com.puzzlepaint.app</string>
+    <string name="custom_url_scheme">com.puzzlepaint.app</string>
 </resources>
