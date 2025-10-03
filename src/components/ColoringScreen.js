@@ -678,6 +678,11 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
             )}
           </div>
         </div>
+        
+        {/* Scroll Indicator - Fırçaların devam ettiğini gösterir */}
+        <div className="scroll-indicator">
+          <div className="scroll-indicator-arrow">⬇</div>
+        </div>
       </main>
 
       {/* Hikaye Modal */}
