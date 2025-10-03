@@ -1324,41 +1324,53 @@ select:focus {
   scrollbar-width: none; /* Firefox */
 }
 
-/* Scroll Indicator - Aşağıya doğru devam ettiğini gösterir */
+/* Scroll Indicator - Daha belirgin ve büyük */
 .scroll-indicator {
   position: fixed;
-  right: 135px; /* Fırça alanının ortasında */
-  bottom: 30px; /* Alt kısımda */
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0.7));
-  border-radius: 50%;
+  right: 50px; /* Fırça alanının tam yanında */
+  bottom: 50px; /* Daha yukarıda */
+  width: 120px; /* Çok daha büyük */
+  height: 60px; /* Dikdörtgen şekil */
+  background: linear-gradient(135deg, #FF6B9D, #FF4081);
+  border-radius: 30px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  z-index: 30;
+  z-index: 50;
   pointer-events: none;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  border: 2px solid rgba(255, 255, 255, 0.8);
-  animation: scrollPulse 2s ease-in-out infinite;
-  backdrop-filter: blur(10px);
+  box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
+  border: 3px solid white;
+  animation: scrollPulse 1.5s ease-in-out infinite;
+  backdrop-filter: blur(15px);
+}
+
+.scroll-indicator-text {
+  color: white;
+  font-size: 0.8rem;
+  font-weight: bold;
+  margin-bottom: 2px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
 }
 
 .scroll-indicator-arrow {
-  font-size: 1.5rem;
-  color: #666;
-  animation: scrollBounce 1.5s ease-in-out infinite;
+  font-size: 1.8rem;
+  color: white;
+  animation: scrollBounce 1s ease-in-out infinite;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Scroll göstergesi animasyonları */
+/* Scroll göstergesi animasyonları - Daha belirgin */
 @keyframes scrollPulse {
   0%, 100% {
     transform: scale(1);
-    opacity: 0.8;
+    opacity: 0.9;
+    box-shadow: 0 8px 25px rgba(255, 107, 157, 0.4);
   }
   50% {
-    transform: scale(1.1);
+    transform: scale(1.15);
     opacity: 1;
+    box-shadow: 0 12px 35px rgba(255, 107, 157, 0.6);
   }
 }
 
@@ -1367,7 +1379,7 @@ select:focus {
     transform: translateY(0px);
   }
   50% {
-    transform: translateY(5px);
+    transform: translateY(8px);
   }
 }
 
@@ -1771,12 +1783,32 @@ select:focus {
 
 /* Removed pencil float animation for cleaner look */
 
-/* Scroll Indicator Responsive */
+/* Scroll Indicator Responsive - Daha belirgin */
 @media (max-width: 1024px) {
   .scroll-indicator {
-    right: 85px; /* Mobilde daha sola */
-    width: 45px;
+    right: 30px;
+    width: 100px;
+    height: 50px;
+  }
+  
+  .scroll-indicator-text {
+    font-size: 0.7rem;
+  }
+  
+  .scroll-indicator-arrow {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .scroll-indicator {
+    right: 25px;
+    width: 90px;
     height: 45px;
+  }
+  
+  .scroll-indicator-text {
+    font-size: 0.65rem;
   }
   
   .scroll-indicator-arrow {
@@ -1784,27 +1816,19 @@ select:focus {
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 480px) {
   .scroll-indicator {
-    right: 75px;
-    width: 40px;
+    right: 20px;
+    width: 80px;
     height: 40px;
+  }
+  
+  .scroll-indicator-text {
+    font-size: 0.6rem;
   }
   
   .scroll-indicator-arrow {
     font-size: 1.2rem;
-  }
-}
-
-@media (max-width: 480px) {
-  .scroll-indicator {
-    right: 70px;
-    width: 35px;
-    height: 35px;
-  }
-  
-  .scroll-indicator-arrow {
-    font-size: 1rem;
   }
 }
 
