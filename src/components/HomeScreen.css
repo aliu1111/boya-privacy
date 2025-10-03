@@ -436,8 +436,8 @@
   left: -32%;
   bottom: 55%;
   transform: rotate(-5deg);
-  width: 200px;
-  max-width: 28vw;
+  width: 160px;
+  max-width: 24vw;
   pointer-events: none;
   z-index: 3;
   animation: bubbleFloat 4s ease-in-out infinite;
@@ -714,8 +714,8 @@
   .speech-bubble {
     left: -27%;
     bottom: 60%;
-    width: 170px;
-    max-width: 35vw;
+    width: 140px;
+    max-width: 30vw;
   }
   
   .right-section {
@@ -771,8 +771,8 @@
   .speech-bubble {
     left: -22%;
     bottom: 65%;
-    width: 150px;
-    max-width: 40vw;
+    width: 120px;
+    max-width: 32vw;
   }
   
   .right-section {
@@ -835,8 +835,8 @@
   .speech-bubble {
     left: -38%;
     bottom: 50%;
-    width: 180px;
-    max-width: 30vw;
+    width: 150px;
+    max-width: 26vw;
   }
   
   .right-section {

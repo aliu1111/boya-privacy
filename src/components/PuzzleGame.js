@@ -30,7 +30,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
   const [gridSize, setGridSize] = useState(2);
   const [order, setOrder] = useState([]);
   const [selected, setSelected] = useState(null);
-  const [boardSize, setBoardSize] = useState(640);
+  const [boardSize, setBoardSize] = useState(580);
   const [timeElapsed, setTimeElapsed] = useState(0);
   const [showConfetti, setShowConfetti] = useState(false);
   const [confettiParticles, setConfettiParticles] = useState([]);
@@ -306,7 +306,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
         </div>
 
         {/* Board */}
-        <div style={{ position: 'relative', width: boardSize, height: boardSize, borderRadius: 20, overflow: 'hidden', boxShadow: '0 15px 40px rgba(0,0,0,.3)', background: '#fff', marginLeft: 60, marginTop: 5 }}>
+        <div style={{ position: 'relative', width: boardSize, height: boardSize, borderRadius: 20, overflow: 'hidden', boxShadow: '0 15px 40px rgba(0,0,0,.3)', background: '#fff', marginLeft: 0, marginTop: -35 }}>
           {order.map((tileIndex, i) => {
             const x = i % gridSize;
             const y = Math.floor(i / gridSize);

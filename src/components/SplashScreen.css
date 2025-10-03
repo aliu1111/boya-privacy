@@ -15,7 +15,7 @@
 }
 
 .splash-screen.fade-out {
-  animation: splashFadeOut 0.8s ease-in-out forwards;
+  animation: splashFadeOut 0.8s ease-out forwards;
 }
 
 /* Büyük Arka Plan Resmi */
@@ -47,12 +47,14 @@
 /* Ana İçerik - Sadece Loading Bar */
 .splash-content {
   position: absolute;
-  bottom: 80px;
+  top: 50%;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
+  margin-top: 140px; /* Biraz yukarı çek */
   z-index: 10;
   width: 80%;
   max-width: 400px;
+  text-align: center;
 }
 
 /* Gereksiz CSS kaldırıldı - sadece arka plan resmi ve loading bar */
@@ -62,8 +64,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 15px;
-  width: 300px;
+  width: 100%;
+  max-width: 300px;
+  margin: 0 auto;
   transition: all 0.5s ease;
 }
 
@@ -192,11 +197,17 @@
 }
 
 @keyframes splashFadeOut {
-  from {
+  0% {
     opacity: 1;
+    transform: scale(1);
   }
-  to {
+  50% {
+    opacity: 0.5;
+    transform: scale(1.02);
+  }
+  100% {
     opacity: 0;
+    transform: scale(1.05);
   }
 }
 
@@ -245,17 +256,21 @@
 @media (max-width: 768px) {
   .splash-content {
     width: 90%;
-    bottom: 60px;
+    margin-top: 80px; /* Tablet için de yukarı çek */
   }
 }
 
 @media (max-width: 480px) {
   .splash-content {
     width: 95%;
-    bottom: 40px;
+    margin-top: 60px; /* Mobil için de yukarı çek */
   }
   
   .loading-text {
     font-size: 1rem;
+  }
+  
+  .loading-container {
+    max-width: 280px;
   }
 }
