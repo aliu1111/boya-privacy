@@ -11,6 +11,7 @@ import LoadingTransition from './components/LoadingTransition';
 import Gallery from './components/Gallery';
 import SplashScreen from './components/SplashScreen';
 import { useLanguage } from './i18n';
+import AdMobService from './services/AdMobService';
 // Masal boyama resimleri dinamik olarak yüklenecek
 import gameMusic from './assets/homeses/homeses.mp3';
 
@@ -66,6 +67,44 @@ function App() {
       } catch (err) {}
     };
   }, [masterVolume, isMuted, currentScreen]);
+
+  // AdMob initialization
+  useEffect(() => {
+    const initAds = async () => {
+      try {
+        await AdMobService.initialize();
+        console.log('AdMob service initialized');
+      } catch (error) {
+        console.error('AdMob init failed:', error);
+      }
+    };
+    initAds();
+
+    return () => {
+      try {
+        AdMobService.removeBanner();
+      } catch (error) {
+        console.error('AdMob cleanup failed:', error);
+      }
+    };
+  }, []);
+
+  // Banner yönetimi - ekran değişiminde
+  useEffect(() => {
+    const manageBanner = async () => {
+      try {
+        if (currentScreen === 'home' || currentScreen === 'coloringselect' || 
+            currentScreen === 'puzzleselect' || currentScreen === 'fairytaleselect') {
+          await AdMobService.showBanner();
+        } else {
+          await AdMobService.hideBanner();
+        }
+      } catch (error) {
+        console.error('Banner management error:', error);
+      }
+    };
+    manageBanner();
+  }, [currentScreen]);
 
   // 🌈 Tatlı loading ile sayfa geçişi
   const navigateWithLoading = (targetScreen, message, delay = 2000) => {

@@ -1093,7 +1093,7 @@
   min-width: 180px;
   max-width: 200px;
   height: fit-content;
-  margin-top: 100px;
+  margin-top: 50px; /* Daha yukarı */
 }
 
 .timer-section {

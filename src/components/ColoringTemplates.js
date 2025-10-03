@@ -1,6 +1,21 @@
+import { useLanguage } from '../i18n';
+
+// Template names - will be translated dynamically
+export const getTemplateName = (id, t) => {
+  const names = {
+    1: t('templateFlower') || 'Flower',
+    2: t('templateButterfly') || 'Butterfly',
+    3: t('templateHouse') || 'House',
+    4: t('templateCar') || 'Car',
+    5: t('templateFish') || 'Fish',
+    6: t('templateStar') || 'Star'
+  };
+  return names[id] || `Template ${id}`;
+};
+
 export const coloringTemplates = {
   1: { // Çiçek
-    name: 'Çiçek',
+    name: 'Çiçek', // Static fallback
     svg: `
       <svg viewBox="0 0 400 400" fill="none" stroke="black" strokeWidth="3">
         <!-- Çiçek yaprakları -->

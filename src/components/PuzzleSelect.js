@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './HomeScreen.css';
+import { useLanguage } from '../i18n';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -28,6 +29,7 @@ const loadPuzzleImages = () => {
 };
 
 const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
+  const { t } = useLanguage();
   const images = loadPuzzleImages();
   const [hoveredIndex, setHoveredIndex] = useState(null);
 
@@ -56,30 +58,28 @@ const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
   // Puzzle zorluk seviyesini hesapla
   const getDifficultyLevel = (imageName) => {
     const num = imageName.match(/\d+/);
-    if (!num) return 'Kolay';
+    if (!num) return t('easy');
     const index = parseInt(num[0]);
-    if (index <= 3) return 'Kolay';
-    if (index <= 6) return 'Orta';
-    return 'Zor';
+    if (index <= 3) return t('easy');
+    if (index <= 6) return t('medium');
+    return t('hard');
   };
 
   const getDifficultyColor = (level) => {
-    switch(level) {
-      case 'Kolay': return '#4CAF50';
-      case 'Orta': return '#FF9800';
-      case 'Zor': return '#F44336';
-      default: return '#9C27B0';
-    }
+    if (level === t('easy')) return '#4CAF50';
+    if (level === t('medium')) return '#FF9800';
+    if (level === t('hard')) return '#F44336';
+    return '#9C27B0';
   };
 
   return (
     <div className="puzzle-select-container">
       <div className="puzzle-header">
         <div className="puzzle-title">
-          <h1>🧩 Puzzle Seç</h1>
-          <p>Seviyeni seç ve eğlenceye başla!</p>
+          <h1>🧩 {t('puzzleSelect')}</h1>
+          <p>{t('choosePuzzle')}</p>
         </div>
-        <button className="puzzle-close-btn" onClick={handleBack}>
+        <button className="puzzle-close-btn" onClick={handleBack} title={t('back')}>
           <span>✕</span>
         </button>
       </div>

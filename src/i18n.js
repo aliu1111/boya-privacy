@@ -1,101 +1,6 @@
 import React, { createContext, useContext, useMemo, useState, useEffect } from 'react';
 
 const translations = {
-  tr: {
-    // Settings & Navigation
-    settings: 'Ayarlar',
-    sound: 'Ses',
-    mute: 'Sessiz',
-    language: 'Dil',
-    back: 'Geri',
-    save: 'Kaydet',
-    undo: 'Geri Al',
-    clear: 'Temizle',
-    next: 'İleri',
-    story: 'Hikaye',
-    
-    // Home Screen
-    welcome: 'Boyama oyununa hoş geldin!',
-    freePaint: 'Serbest Boyama',
-    freePaintDesc: 'Çiz ve boya!',
-    coloring: 'Boyama',
-    coloringDesc: 'Çiçeği boya!',
-    fairyTale: 'Masal Boyama',
-    fairyTaleDesc: 'Masal resimlerini boya!',
-    puzzle: 'Puzzle',
-    puzzleDesc: 'Parçaları birleştir!',
-    
-    // Gallery
-    gallery: 'Galeri',
-    saved: 'Kaydedilenler',
-    artworks: 'eser',
-    myCollection: 'Koleksiyonum',
-    noArtworks: 'Henüz hiç eser yok',
-    noArtworksDesc: 'Boyama yaparken kaydet butonuna basarak eserlerini buraya kaydedebilirsin!',
-    startCreating: 'İlk eserini oluşturmaya başla!',
-    artwork: 'Eser',
-    original: 'Özgün',
-    zoom: 'Yakınlaştır',
-    
-    // Colors
-    colors: 'Renkler',
-    customColor: 'Özel Renk',
-    color: 'Renk',
-    
-    // Messages
-    imageSaved: 'Resim kaydedildi!',
-    imageLoading: 'Resim yükleniyor...',
-    saved_message: '✓ Kaydedildi',
-    
-    // Loading
-    preparing: 'Hazırlanıyor...',
-    loading: 'Yükleniyor...',
-    loadingProgress: 'Yükleniyor...',
-    preparingFreePaint: 'Serbest boyama hazırlanıyor...',
-    preparingFairyTale: 'Masal boyama hazırlanıyor...',
-    loadingNewImage: 'Yeni resim yükleniyor...',
-    openingPage: 'Boyama sayfası açılıyor...',
-    preparingPuzzle: 'Puzzle hazırlanıyor...',
-    loadingNewPuzzle: 'Yeni puzzle yükleniyor...',
-    openingGallery: 'Galeri açılıyor...',
-    
-    // Puzzle
-    puzzleCompleted: 'Tebrikler! Puzzle Tamamlandı!',
-    time: 'Süre',
-    difficulty: 'Zorluk',
-    easy: 'Kolay',
-    medium: 'Orta',
-    hard: 'Zor',
-    
-    // Other
-    nextTemplate: 'Sonraki',
-    paintingCharacter: 'Boyama Karakteri',
-    speechBubble: 'Konuşma Bulutu',
-    orientationWarning: 'Lütfen yatay konuma çevirin',
-    
-    // Fairy Tale Stories
-    mermaidTitle: '🧜‍♀️ Deniz Kızı Ariel',
-    mermaidStory: 'Derin mavi denizlerin en güzel köşesinde yaşayan genç deniz kızı, renkli mercanlar arasında yüzer ve balıklarla dans ederdi. İnci kolyesi parlar, saçları dalgalar gibi dalgalanırdı. En büyük hayali deniz yüzeyine çıkıp yıldızları görmekti. Sesi o kadar güzeldi ki, tüm deniz canlıları onu dinlemeye gelirdi...',
-    dragonTitle: '🐉 Dostane Ejderha',
-    dragonStory: 'Yüksek dağların tepesinde yaşayan bu ejderha, görünüşünün aksine çok nazik kalpliydi. Ağzından ateş yerine gökkuşağı çıkarır, çocuklara sihirli hikayeler anlatırdı. Köylülere yardım eder, kaybolanlara yol gösterirdi. Bulutların arasında uçar, yıldızlarla oynardı...',
-    butterflyTitle: '🦋 Kelebek Peri',
-    butterflyStory: 'Büyülü ormanda yaşayan kelebek peri, renkli kanatlarıyla çiçekten çiçeğe uçardı. Çiçeklerle konuşabilen özel bir güce sahipti. Dokunduğu her çiçek daha da güzelleşir, bahçeler cennet gibi olurdu. Kelebeklerle dans eder, arılarla şarkı söylerdi...',
-    castleTitle: '🏰 Büyülü Şato',
-    castleStory: 'Yüksek tepelerde yer alan bu büyülü şato, içinde sihirli yaratıkların yaşadığı efsanevi bir yerdi. Duvarları altından, pencereleri kristalden yapılmıştı. Her gece yıldızlar şatonun kubbelerinde dans eder, ay ışığı merdivenleri gümüş gibi parlardı...',
-    angelTitle: '👼 Melek Kız',
-    angelStory: 'Beyaz kanatları olan bu küçük melek, gökyüzünden dünyaya iyilik yaymaya gelirdi. Elindeki sihirli değnek ile üzgün çocukları güldürür, hasta hayvanları iyileştirirdi. Bulutların üstünde yaşar, yıldızlarla arkadaştı. Gittiği her yere sevgi ve mutluluk saçardı...',
-    witchTitle: '🧙‍♀️ Sevimli Cadı',
-    witchStory: 'Bu sevimli küçük cadı, kötülük değil sadece iyilik büyüleri yapardı. Süpürgesiyle uçar, şapkasından tavşanlar çıkarırdı. Büyülü kazanında çikolata ve şeker pişirir, tüm çocuklara dağıtırdı. Onun büyüleri hep sevgi ve neşe doluydu...',
-    princeTitle: '🤴 Cesur Prens',
-    princeStory: 'Altın taçlı genç prens, krallığında adaleti ve barışı korumak için yaşardı. Beyaz atıyla ülkesini gezer, halka yardım ederdi. Kalbi altın kadar temiz, cesareti aslan kadar büyüktü. Her zaman doğruyu savunur, zayıfları korurdu...',
-    princessTitle: '👸 Gül Prensesi',
-    princessStory: 'Güller kraliçesi olan bu prenses, sarayının bahçesinde en güzel çiçekleri yetiştirirdi. Onun elleri değdiği her gül daha da güzelleşir, kokusu tüm krallığa yayılırdı. Kuşlarla konuşur, kelebeklerle dans ederdi. Kalbi çiçekler kadar güzel ve temizdi...',
-    knightTitle: '⚔️ Şövalye',
-    knightStory: 'Parlak zırhı ile tanınan bu şövalye, zayıfları korumak ve adaleti sağlamak için yaşardı. Atıyla dört nala koşar, her zaman iyiliğin yanında dururdu. Kalkanında barış, kılıcında adalet vardı. Cesaretiyle herkese ilham verir, kötülükle savaşırdı...',
-    defaultStoryTitle: '✨ Büyülü Hikaye',
-    defaultStory: 'Bu güzel resmin içinde sihirli bir hikaye saklı... Hayal gücünü kullan ve kendi masalını yarat! Renklerle bu hikayeyi hayata geçir...',
-    continueColoring: 'Hayal gücünle boyamaya devam et!'
-  },
   en: {
     // Settings & Navigation
     settings: 'Settings',
@@ -155,6 +60,8 @@ const translations = {
     openingGallery: 'Opening gallery...',
     
     // Puzzle
+    puzzleSelect: 'Select Puzzle',
+    choosePuzzle: 'Choose your level and start having fun!',
     puzzleCompleted: 'Congratulations! Puzzle Completed!',
     time: 'Time',
     difficulty: 'Difficulty',
@@ -167,6 +74,14 @@ const translations = {
     paintingCharacter: 'Painting Character',
     speechBubble: 'Speech Bubble',
     orientationWarning: 'Please rotate to landscape',
+    
+    // Template Names
+    templateFlower: 'Flower',
+    templateButterfly: 'Butterfly',
+    templateHouse: 'House',
+    templateCar: 'Car',
+    templateFish: 'Fish',
+    templateStar: 'Star',
     
     // Fairy Tale Stories
     mermaidTitle: '🧜‍♀️ Mermaid Ariel',
@@ -237,6 +152,8 @@ const translations = {
     preparingPuzzle: 'Preparando rompecabezas...',
     loadingNewPuzzle: 'Cargando nuevo rompecabezas...',
     openingGallery: 'Abriendo galería...',
+    puzzleSelect: 'Seleccionar Rompecabezas',
+    choosePuzzle: '¡Elige tu nivel y comienza a divertirte!',
     puzzleCompleted: '¡Felicitaciones! ¡Rompecabezas Completado!',
     time: 'Tiempo',
     difficulty: 'Dificultad',
@@ -247,6 +164,14 @@ const translations = {
     paintingCharacter: 'Personaje de Pintura',
     speechBubble: 'Burbuja de Diálogo',
     orientationWarning: 'Por favor, gira a horizontal',
+    
+    // Template Names
+    templateFlower: 'Flor',
+    templateButterfly: 'Mariposa',
+    templateHouse: 'Casa',
+    templateCar: 'Coche',
+    templateFish: 'Pez',
+    templateStar: 'Estrella',
     
     // Fairy Tale Stories
     mermaidTitle: '🧜‍♀️ Sirena Ariel',
@@ -317,6 +242,8 @@ const translations = {
     preparingPuzzle: 'Préparation puzzle...',
     loadingNewPuzzle: 'Chargement nouveau puzzle...',
     openingGallery: 'Ouverture galerie...',
+    puzzleSelect: 'Sélectionner un Puzzle',
+    choosePuzzle: 'Choisis ton niveau et commence à t\'amuser!',
     puzzleCompleted: 'Félicitations! Puzzle Terminé!',
     time: 'Temps',
     difficulty: 'Difficulté',
@@ -327,6 +254,14 @@ const translations = {
     paintingCharacter: 'Personnage de Peinture',
     speechBubble: 'Bulle de Dialogue',
     orientationWarning: 'Veuillez pivoter en paysage',
+    
+    // Template Names
+    templateFlower: 'Fleur',
+    templateButterfly: 'Papillon',
+    templateHouse: 'Maison',
+    templateCar: 'Voiture',
+    templateFish: 'Poisson',
+    templateStar: 'Étoile',
     
     // Fairy Tale Stories
     mermaidTitle: '🧜‍♀️ Sirène Ariel',
@@ -397,6 +332,8 @@ const translations = {
     preparingPuzzle: 'Puzzle wird vorbereitet...',
     loadingNewPuzzle: 'Neues Puzzle wird geladen...',
     openingGallery: 'Galerie wird geöffnet...',
+    puzzleSelect: 'Puzzle Auswählen',
+    choosePuzzle: 'Wähle dein Level und hab Spaß!',
     puzzleCompleted: 'Glückwunsch! Puzzle Fertig!',
     time: 'Zeit',
     difficulty: 'Schwierigkeit',
@@ -407,6 +344,14 @@ const translations = {
     paintingCharacter: 'Malcharakter',
     speechBubble: 'Sprechblase',
     orientationWarning: 'Bitte ins Querformat drehen',
+    
+    // Template Names
+    templateFlower: 'Blume',
+    templateButterfly: 'Schmetterling',
+    templateHouse: 'Haus',
+    templateCar: 'Auto',
+    templateFish: 'Fisch',
+    templateStar: 'Stern',
     
     // Fairy Tale Stories
     mermaidTitle: '🧜‍♀️ Meerjungfrau Ariel',
@@ -477,6 +422,8 @@ const translations = {
     preparingPuzzle: 'Preparando quebra-cabeça...',
     loadingNewPuzzle: 'Carregando novo quebra-cabeça...',
     openingGallery: 'Abrindo galeria...',
+    puzzleSelect: 'Selecionar Quebra-cabeça',
+    choosePuzzle: 'Escolha seu nível e comece a se divertir!',
     puzzleCompleted: 'Parabéns! Quebra-cabeça Completo!',
     time: 'Tempo',
     difficulty: 'Dificuldade',
@@ -487,6 +434,14 @@ const translations = {
     paintingCharacter: 'Personagem de Pintura',
     speechBubble: 'Balão de Fala',
     orientationWarning: 'Por favor, gire para paisagem',
+    
+    // Template Names
+    templateFlower: 'Flor',
+    templateButterfly: 'Borboleta',
+    templateHouse: 'Casa',
+    templateCar: 'Carro',
+    templateFish: 'Peixe',
+    templateStar: 'Estrela',
     
     // Fairy Tale Stories
     mermaidTitle: '🧜‍♀️ Sereia Ariel',
@@ -513,7 +468,7 @@ const translations = {
   }
 };
 
-const supported = ['en', 'es', 'fr', 'de', 'pt', 'tr'];
+const supported = ['en', 'es', 'fr', 'de', 'pt'];
 
 const LanguageContext = createContext({
   lang: 'en',

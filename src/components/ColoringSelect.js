@@ -1,5 +1,6 @@
 import React from 'react';
 import './ColoringScreen.css';
+import { useLanguage } from '../i18n';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -14,6 +15,7 @@ const autoImages = imported.map(({ key, src }, index) => {
 });
 
 const ColoringSelect = ({ onBack, onSelect, images, muted = false, volume = 0.7 }) => {
+  const { t } = useLanguage();
   const list = images && images.length ? images : autoImages;
   
   // Çıkış sesi çalma fonksiyonu
@@ -39,7 +41,7 @@ const ColoringSelect = ({ onBack, onSelect, images, muted = false, volume = 0.7 
   };
   return (
     <div className="coloring-select">
-      <button className="floating-close-btn" onClick={handleBack}>✕</button>
+      <button className="floating-close-btn" onClick={handleBack} title={t('back')}>✕</button>
       
 
       <div className="thumb-grid" role="list">
@@ -52,7 +54,7 @@ const ColoringSelect = ({ onBack, onSelect, images, muted = false, volume = 0.7 
               onSelect(img.src);
             }}
             role="listitem"
-            aria-label={`${img.name || 'Resim'} seç`}
+            aria-label={`${img.name || t('artwork')}`}
           >
             <div className="thumb-inner minimal" title={img.name}>
               <span className="pin-dot" />

@@ -3,6 +3,7 @@ import BrushControls from './BrushControls';
 import './PaintingCanvas.css';
 import brushImage from '../assets/brush/brush.png.jpg';
 import { useLanguage } from '../i18n';
+import AdMobService from '../services/AdMobService';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -43,6 +44,17 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
     onBack();
   };
   const [pickerTop, setPickerTop] = useState(120);
+
+  // Interstitial ad - random zamanlama
+  useEffect(() => {
+    // 60-120 saniye arası random süre sonra reklam göster
+    const randomDelay = 60000 + Math.random() * 60000;
+    const adTimer = AdMobService.scheduleInterstitial(randomDelay);
+    
+    return () => {
+      if (adTimer) clearTimeout(adTimer);
+    };
+  }, []);
 
   // Renkler ve fırça resmini renklendirmek için hue rotation
   const colors = [

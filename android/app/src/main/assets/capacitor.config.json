@@ -1,0 +1,10 @@
+{
+	"appId": "com.puzzlepaint.app",
+	"appName": "PuzzlePaint",
+	"webDir": "build",
+	"plugins": {
+		"ScreenOrientation": {
+			"orientation": "landscape"
+		}
+	}
+}

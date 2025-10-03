@@ -3,6 +3,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import './ColoringScreen.css';
 import brushImage from '../assets/brush/brush.png.jpg';
 import { useLanguage } from '../i18n';
+import AdMobService from '../services/AdMobService';
 // Sound effects
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -248,6 +249,8 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     return () => window.removeEventListener('resize', handleResize);
   }, [imageSrc]);
 
+  // Interstitial ad - artık zamana dayalı değil, kullanıcı aksiyonlarına dayalı
+  // (kaydetme, next, masal kitabı butonlarında gösterilecek)
 
   // Hızlı scanline flood fill
   const floodFill = (startX, startY, newColor) => {
@@ -541,6 +544,12 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
         // Show save message
         setShowSaveMessage(true);
         setTimeout(() => setShowSaveMessage(false), 2000); // 2 saniye sonra kaldır
+        
+        // Kaydedildiğinde reklam göster (70% ihtimalle)
+        setTimeout(() => {
+          AdMobService.showInterstitialRandomly(0.7)
+            .catch(error => console.log('Save ad error (ignored):', error));
+        }, 500); // Kısa bir gecikme ile UI'dan bağımsız
       }
     } catch (error) {
       console.error('Save error:', error);
@@ -600,6 +609,11 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       {isFairyTale && (
         <button className="floating-story" onClick={() => {
           playEnterSound();
+          // Masal kitabına tıklandığında reklam göster (80% ihtimalle)
+          setTimeout(() => {
+            AdMobService.showInterstitialRandomly(0.8)
+              .catch(error => console.log('Story ad error (ignored):', error));
+          }, 300);
           setShowStoryModal(true);
         }} title={t('story')}>
           📖
@@ -610,6 +624,11 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       {onNextTemplate && (
         <button className="floating-next" onClick={() => {
           playEnterSound();
+          // Next'e tıklandığında reklam göster (60% ihtimalle)
+          setTimeout(() => {
+            AdMobService.showInterstitialRandomly(0.6)
+              .catch(error => console.log('Next ad error (ignored):', error));
+          }, 300);
           onNextTemplate();
         }} title={t('nextTemplate')}>
           ➡️
