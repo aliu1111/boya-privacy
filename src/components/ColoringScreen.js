@@ -2,7 +2,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './ColoringScreen.css';
 import brushImage from '../assets/brush/brush.png.jpg';
-import fairyTaleVoice from '../assets/seslendirme/masal boyama1.png.mp3';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -21,7 +20,6 @@ const defaultImage = (() => {
 const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, volume = 0.7, onSaveArtwork }) => {
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
-  const audioRef = useRef(null);
   const undoImageRef = useRef(null); // tek adım geri alma için snapshot
   const [selectedColor, setSelectedColor] = useState('#FF6B9D');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
@@ -261,43 +259,6 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     return () => window.removeEventListener('resize', handleResize);
   }, [imageSrc]);
 
-  // Masal Boyama modu için ses: resim yüklenince başlat, çıkarken durdur
-  useEffect(() => {
-    if (!isFairyTale) {
-      // Masal modu değilse varsa sesi durdur
-      if (audioRef.current) {
-        try { audioRef.current.pause(); audioRef.current.currentTime = 0; } catch {}
-      }
-      return;
-    }
-
-    // Ses örneğini hazırla (bir kez)
-    if (!audioRef.current) {
-      audioRef.current = new Audio(fairyTaleVoice);
-    }
-
-    const tryPlay = async () => {
-      try {
-        if (audioRef.current) {
-          audioRef.current.currentTime = 0;
-          await audioRef.current.play();
-        }
-      } catch (err) {
-        // Autoplay engellenirse sessizce yok say
-        // Konsola fazla gürültü yapmayalım
-      }
-    };
-
-    if (isImageLoaded) {
-      tryPlay();
-    }
-
-    return () => {
-      if (audioRef.current) {
-        try { audioRef.current.pause(); audioRef.current.currentTime = 0; } catch {}
-      }
-    };
-  }, [isFairyTale, isImageLoaded]);
 
   // Hızlı scanline flood fill
   const floodFill = (startX, startY, newColor) => {
