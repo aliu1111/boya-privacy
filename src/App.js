@@ -10,7 +10,7 @@ import PuzzleGame from './components/PuzzleGame';
 import LoadingTransition from './components/LoadingTransition';
 import Gallery from './components/Gallery';
 import SplashScreen from './components/SplashScreen';
-import elsaImage from './assets/masal boyama/masal boyama1.png.jpg';
+// Masal boyama resimleri dinamik olarak yüklenecek
 import gameMusic from './assets/homeses/homeses.mp3';
 
 function App() {
@@ -95,7 +95,8 @@ function App() {
 
   const handleStartFairyTaleColoring = () => {
     setCustomColoringImages(null);
-    setSelectedColoringImage(elsaImage);
+    const randomFairyTaleImage = getRandomFairyTaleImage();
+    setSelectedColoringImage(randomFairyTaleImage);
     setIsFairyTaleMode(true);
     navigateWithLoading('coloring', 'Masal boyama hazırlanıyor...');
   };
@@ -118,6 +119,18 @@ function App() {
   const getRandomPuzzleImage = () => {
     try {
       const ctx = require.context('./assets/puzzle', false, /\.(png|jpe?g|webp)$/i);
+      const keys = ctx.keys();
+      const randomIndex = Math.floor(Math.random() * keys.length);
+      return ctx(keys[randomIndex]);
+    } catch (e) {
+      return null;
+    }
+  };
+
+  // Random masal boyama resmi seçme fonksiyonu
+  const getRandomFairyTaleImage = () => {
+    try {
+      const ctx = require.context('./assets/masal boyama', false, /\.(png|jpe?g|webp)$/i);
       const keys = ctx.keys();
       const randomIndex = Math.floor(Math.random() * keys.length);
       return ctx(keys[randomIndex]);

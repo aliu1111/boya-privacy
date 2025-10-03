@@ -3,6 +3,7 @@ import './HomeScreen.css';
 import LoadingTransition from './LoadingTransition';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 import confettiSound from '../assets/konfeti/konfetises.wav';
 
 function shuffle(array) {
@@ -39,6 +40,14 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
   const playExitSound = () => {
     if (muted) return;
     const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Giriş sesi çalma fonksiyonu
+  const playEnterSound = () => {
+    if (muted) return;
+    const audio = new Audio(enterSound);
     audio.volume = Math.min(1, Math.max(0, volume));
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
@@ -91,6 +100,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
   const handleNextPuzzle = useCallback(() => {
     if (!onNextPuzzle) return;
     
+    playEnterSound();
     setIsLoadingNext(true);
     
     // Loading animasyonunu göster, sonra yeni puzzle'ı yükle
@@ -101,7 +111,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
         setIsLoadingNext(false);
       }, 500);
     }, 1500); // 1.5 saniye loading göster
-  }, [onNextPuzzle]);
+  }, [onNextPuzzle, playEnterSound]);
 
   // Geri butonu için ses efektli wrapper
   const handleBack = () => {

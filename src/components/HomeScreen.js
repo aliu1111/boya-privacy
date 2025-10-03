@@ -131,7 +131,10 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       </button>
       
       {/* Settings FAB */}
-      <button className="settings-fab" onClick={() => setShowSettings(true)} title="Ayarlar">⚙️</button>
+      <button className="settings-fab" onClick={() => {
+        playEnterSound();
+        setShowSettings(true);
+      }} title="Ayarlar">⚙️</button>
       {/* Background Scene */}
       <div className="background-scene">
         <div className="sun-container">

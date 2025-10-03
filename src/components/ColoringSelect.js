@@ -2,6 +2,7 @@ import React from 'react';
 import './ColoringScreen.css';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 // Klasörden dinamik resim yükleyici (CRA/Webpack)
 const importAllFrom = (r) => r.keys().map((key) => ({ key, src: r(key) }));
@@ -23,6 +24,14 @@ const ColoringSelect = ({ onBack, onSelect, images, muted = false, volume = 0.7 
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
 
+  // Giriş sesi çalma fonksiyonu
+  const playEnterSound = () => {
+    if (muted) return;
+    const audio = new Audio(enterSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
   // Geri butonu için ses efektli wrapper
   const handleBack = () => {
     playExitSound();
@@ -38,7 +47,10 @@ const ColoringSelect = ({ onBack, onSelect, images, muted = false, volume = 0.7 
           <button
             key={img.id}
             className="thumb-card"
-            onClick={() => onSelect(img.src)}
+            onClick={() => {
+              playEnterSound();
+              onSelect(img.src);
+            }}
             role="listitem"
             aria-label={`${img.name || 'Resim'} seç`}
           >

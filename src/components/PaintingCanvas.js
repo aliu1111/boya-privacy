@@ -4,6 +4,7 @@ import './PaintingCanvas.css';
 import brushImage from '../assets/brush/brush.png.jpg';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) => {
   const canvasRef = useRef(null);
@@ -22,6 +23,14 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
   const playExitSound = () => {
     if (muted) return;
     const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Giriş sesi çalma fonksiyonu
+  const playEnterSound = () => {
+    if (muted) return;
+    const audio = new Audio(enterSound);
     audio.volume = Math.min(1, Math.max(0, volume));
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
@@ -289,8 +298,14 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
         {onBack && (
           <button className="action-btn back" onClick={handleBack}>⟵</button>
         )}
-        <button className="action-btn clear" onClick={clearCanvas}>⟲</button>
-        <button className="action-btn save" onClick={saveArtwork}>💾</button>
+        <button className="action-btn clear" onClick={() => {
+          playEnterSound();
+          clearCanvas();
+        }}>⟲</button>
+        <button className="action-btn save" onClick={() => {
+          playEnterSound();
+          saveArtwork();
+        }}>💾</button>
       </div>
       
       {/* Kaydetme mesajı */}
@@ -304,9 +319,13 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
       <div className="drawing-tools-container">
         {/* Kalem */}
         <div className="tool-item">
-          <div 
+          <div
             className={`pen-icon ${brushType === 'round' ? 'active' : ''}`}
-            onClick={() => { setBrushType('round'); setShowColorPalette((v) => !v); }}
+            onClick={() => { 
+              playEnterSound();
+              setBrushType('round'); 
+              setShowColorPalette((v) => !v); 
+            }}
             title="Kalem"
           >✏️</div>
         </div>
@@ -315,26 +334,38 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
         <div className="thickness-selector">
           <div 
             className={`thickness-circle small ${brushSize <= 8 ? 'active' : ''}`}
-            onClick={() => setBrushSize(5)}
+            onClick={() => {
+              playEnterSound();
+              setBrushSize(5);
+            }}
             title="İnce uç"
           ></div>
           <div 
             className={`thickness-circle medium ${brushSize > 8 && brushSize <= 20 ? 'active' : ''}`}
-            onClick={() => setBrushSize(15)}
+            onClick={() => {
+              playEnterSound();
+              setBrushSize(15);
+            }}
             title="Orta uç"
           ></div>
           <div 
             className={`thickness-circle large ${brushSize > 20 ? 'active' : ''}`}
-            onClick={() => setBrushSize(30)}
+            onClick={() => {
+              playEnterSound();
+              setBrushSize(30);
+            }}
             title="Kalın uç"
           ></div>
         </div>
         
         {/* Silgi */}
         <div className="tool-item">
-          <div 
+          <div
             className={`eraser-icon ${brushType === 'eraser' ? 'active' : ''}`}
-            onClick={() => setBrushType('eraser')}
+            onClick={() => {
+              playEnterSound();
+              setBrushType('eraser');
+            }}
             title="Silgi"
           >🧽</div>
         </div>
@@ -346,7 +377,10 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
           <div className="size-header">
             <span className="size-title">Fırça Boyutu</span>
             <span className="size-value-badge">{brushSize}px</span>
-            <button className="size-close" onClick={() => setShowSizePicker(false)}>✕</button>
+            <button className="size-close" onClick={() => {
+              playExitSound();
+              setShowSizePicker(false);
+            }}>✕</button>
           </div>
           <div className="size-popover-header">
             <input
@@ -366,7 +400,11 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
               <button
                 key={s}
                 className={`chip ${brushSize === s ? 'active' : ''}`}
-                onClick={() => { setBrushSize(s); setShowSizePicker(false); }}
+                onClick={() => { 
+                  playEnterSound();
+                  setBrushSize(s); 
+                  setShowSizePicker(false); 
+                }}
                 title={`${s}px`}
               >
                 {s}
@@ -380,8 +418,14 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
             />
           </div>
           <div className="mini-brush-type">
-            <button className={`mini-type ${brushType === 'round' ? 'active' : ''}`} onClick={() => setBrushType('round')} title="Yuvarlak">●</button>
-            <button className={`mini-type ${brushType === 'square' ? 'active' : ''}`} onClick={() => setBrushType('square')} title="Kare">■</button>
+            <button className={`mini-type ${brushType === 'round' ? 'active' : ''}`} onClick={() => {
+              playEnterSound();
+              setBrushType('round');
+            }} title="Yuvarlak">●</button>
+            <button className={`mini-type ${brushType === 'square' ? 'active' : ''}`} onClick={() => {
+              playEnterSound();
+              setBrushType('square');
+            }} title="Kare">■</button>
           </div>
         </div>
       )}
@@ -392,7 +436,10 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
           <div className="color-header">
             <span className="color-title">🎨 Renk Seç</span>
             <span className="color-value-badge" style={{ background: currentColor }} />
-            <button className="color-close" onClick={() => setShowColorPalette(false)}>✕</button>
+            <button className="color-close" onClick={() => {
+              playExitSound();
+              setShowColorPalette(false);
+            }}>✕</button>
           </div>
           <div className="color-grid">
             {colors.map((c) => (
@@ -400,7 +447,12 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
                 key={c}
                 className={`color-swatch ${currentColor === c ? 'active' : ''}`}
                 style={{ backgroundColor: c }}
-                onClick={() => { setCurrentColor(c); setBrushType('round'); setShowColorPalette(false); }}
+                onClick={() => { 
+                  playEnterSound();
+                  setCurrentColor(c); 
+                  setBrushType('round'); 
+                  setShowColorPalette(false); 
+                }}
                 title={c}
               />
             ))}

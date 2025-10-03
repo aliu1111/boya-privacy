@@ -5,6 +5,7 @@ import brushImage from '../assets/brush/brush.png.jpg';
 import fairyTaleVoice from '../assets/seslendirme/masal boyama1.png.mp3';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 // Dinamik varsayılan görsel: klasördeki ilk dosya
 const defaultImage = (() => {
@@ -24,11 +25,79 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
   const undoImageRef = useRef(null); // tek adım geri alma için snapshot
   const [selectedColor, setSelectedColor] = useState('#FF6B9D');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
+  const [showStoryModal, setShowStoryModal] = useState(false);
+
+  // Masal hikayeleri - resim adına göre
+  const getStoryFromImage = (imageSrc) => {
+    if (!imageSrc) return null;
+    
+    const fileName = imageSrc.split('/').pop().toLowerCase();
+    
+    const stories = {
+      'deniz kizi': {
+        title: '🧜‍♀️ Deniz Kızı',
+        story: 'Derin denizlerin en güzel köşesinde yaşayan genç deniz kızı, her gün renkli mercanlar arasında yüzer ve balıklarla dans ederdi. Onun en büyük hayali, deniz yüzeyine çıkıp gökyüzündeki yıldızları görmekti...'
+      },
+      'ejderha': {
+        title: '🐉 Dostluk Ejderhası',
+        story: 'Yüksek dağların tepesinde yaşayan bu ejderha, görünüşünün aksine çok nazik kalpli bir yaratıktı. Köylülere yardım eder, kaybolanlara yol gösterir ve çocukları korurdu. Nefesi ateş değil, sıcacık sevgi doluydu...'
+      },
+      'kelebek kiz': {
+        title: '🦋 Kelebek Kız',
+        story: 'Büyülü ormanda yaşayan kelebek kız, çiçeklerle konuşabilen özel bir güce sahipti. Her sabah çiçekleri uyandırır, onlara güzel şarkılar söyler ve bahçeyi rengarenk kelebeklerle süslerdi...'
+      },
+      'masal boyama1': {
+        title: '👸 Kar Prensesi',
+        story: 'Beyaz saçlı güzel prenses, karlı diyarlarda yaşar ve tüm hayvanlara dostluk ederdi. Onun dokunduğu her yer kar taneleriyle parlar, kalbi ise sevgi dolu sıcaklıkla çarpar...'
+      },
+      'melekkiz': {
+        title: '👼 Melek Kız',
+        story: 'Bulutların üzerinde yaşayan küçük melek, her gece çocukların rüyalarını korur ve onlara güzel hayaller gönderirdi. Altın kanatları ile uçar, gittiği her yere mutluluk saçardı...'
+      },
+      'minik cadi': {
+        title: '🧙‍♀️ İyi Kalpli Cadı',
+        story: 'Bu minik cadı, büyülerini sadece iyilik için kullanırdı. Hasta hayvanları iyileştirir, üzgün çocukları güldürür ve büyülü değneği ile herkese yardım ederdi. Onun büyüleri hep sevgi doluydu...'
+      },
+      'prens': {
+        title: '🤴 Cesur Prens',
+        story: 'Altın taçlı genç prens, krallığında adaleti ve barışı korumak için her gün çalışırdı. Atıyla ülkesini gezer, halka yardım eder ve her zaman doğruyu savunurdu...'
+      },
+      'prenses': {
+        title: '👸 Gül Prensesi',
+        story: 'Güller kraliçesi olan bu prenses, sarayının bahçesinde en güzel çiçekleri yetiştirirdi. Onun elleri değdiği her gül daha da güzelleşir, kokusu tüm krallığa yayılırdı...'
+      },
+      'sovalye': {
+        title: '⚔️ Şövalye',
+        story: 'Parlak zırhı ile tanınan bu şövalye, zayıfları korumak ve adaleti sağlamak için yaşardı. Atıyla dört nala koşar, her zaman iyiliğin yanında durur ve cesaretiyle herkese ilham verirdi...'
+      }
+    };
+
+    // Dosya adından hikayeyi bul
+    for (const [key, value] of Object.entries(stories)) {
+      if (fileName.includes(key.replace(' ', ''))) {
+        return value;
+      }
+    }
+
+    // Varsayılan hikaye
+    return {
+      title: '✨ Büyülü Hikaye',
+      story: 'Bu güzel resmin içinde sihirli bir hikaye saklı... Hayal gücünü kullan ve kendi masalını yarat! Renklerle bu hikayeyi hayata geçir...'
+    };
+  };
 
   // Çıkış sesi çalma fonksiyonu
   const playExitSound = () => {
     if (muted) return;
     const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Giriş sesi çalma fonksiyonu
+  const playEnterSound = () => {
+    if (muted) return;
+    const audio = new Audio(enterSound);
     audio.volume = Math.min(1, Math.max(0, volume));
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
@@ -556,17 +625,36 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       )}
       
       {/* Save Button */}
-      <button className="floating-save" onClick={saveArtwork} title="Kaydet">
+      <button className="floating-save" onClick={() => {
+        playEnterSound();
+        saveArtwork();
+      }} title="Kaydet">
         ✓
       </button>
       {/* Clear/Reset Button */}
-      <button className="floating-clear" onClick={resetImage} title="Temizle">
+      <button className="floating-clear" onClick={() => {
+        playEnterSound();
+        resetImage();
+      }} title="Temizle">
         🗑️
       </button>
       {/* Undo Button */}
-      <button className="floating-undo" onClick={undoLastAction} title="Geri Al">
+      <button className="floating-undo" onClick={() => {
+        playEnterSound();
+        undoLastAction();
+      }} title="Geri Al">
         ↶
       </button>
+      
+      {/* Masal Hikayesi Butonu - sadece masal modunda */}
+      {isFairyTale && (
+        <button className="floating-story" onClick={() => {
+          playEnterSound();
+          setShowStoryModal(true);
+        }} title="Hikaye">
+          📖
+        </button>
+      )}
       
       {/* Save Success Message */}
       {showSaveMessage && (
@@ -608,7 +696,10 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
                 <div
                   key={`${groupIndex}-${color}`}
                   className={`color-brush ${selectedColor === color ? 'selected' : ''}`}
-                  onClick={() => setSelectedColor(color)}
+                  onClick={() => {
+                    playEnterSound();
+                    setSelectedColor(color);
+                  }}
                   title={`Renk: ${color} (Grup ${groupIndex + 1})`}
                 >
                   <div className="brush-wrapper">
@@ -627,6 +718,34 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
           </div>
         </div>
       </main>
+
+      {/* Hikaye Modal */}
+      {showStoryModal && isFairyTale && (
+        <div className="story-modal-overlay" onClick={() => setShowStoryModal(false)}>
+          <div className="story-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="story-header">
+              <h2 className="story-title">{getStoryFromImage(imageSrc)?.title || '✨ Büyülü Hikaye'}</h2>
+              <button 
+                className="story-close" 
+                onClick={() => {
+                  playExitSound();
+                  setShowStoryModal(false);
+                }}
+              >
+                ✕
+              </button>
+            </div>
+            <div className="story-content">
+              <div className="story-text">
+                {getStoryFromImage(imageSrc)?.story || 'Bu güzel resmin içinde sihirli bir hikaye saklı...'}
+              </div>
+              <div className="story-footer">
+                <span className="story-magic">✨ Hayal gücünle boyamaya devam et! ✨</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

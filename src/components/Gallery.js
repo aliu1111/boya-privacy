@@ -2,12 +2,21 @@ import React from 'react';
 import './Gallery.css';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 const Gallery = ({ onBack, savedArtworks = [], muted = false, volume = 0.7 }) => {
   // Çıkış sesi çalma fonksiyonu
   const playExitSound = () => {
     if (muted) return;
     const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Giriş sesi çalma fonksiyonu
+  const playEnterSound = () => {
+    if (muted) return;
+    const audio = new Audio(enterSound);
     audio.volume = Math.min(1, Math.max(0, volume));
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
@@ -22,10 +31,12 @@ const Gallery = ({ onBack, savedArtworks = [], muted = false, volume = 0.7 }) =>
   const [selectedImage, setSelectedImage] = React.useState(null);
 
   const handleImageClick = (imageData, index) => {
+    playEnterSound();
     setSelectedImage({ imageData, index });
   };
 
   const closeModal = () => {
+    playExitSound();
     setSelectedImage(null);
   };
 

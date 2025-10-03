@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import './HomeScreen.css';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 const importAll = (r) => r.keys().map((k) => ({ key: k, src: r(k) }));
 
@@ -34,6 +35,14 @@ const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
   const playExitSound = () => {
     if (muted) return;
     const audio = new Audio(exitSound);
+    audio.volume = Math.min(1, Math.max(0, volume));
+    audio.play().catch(() => {}); // Hata durumunda sessiz geç
+  };
+
+  // Giriş sesi çalma fonksiyonu
+  const playEnterSound = () => {
+    if (muted) return;
+    const audio = new Audio(enterSound);
     audio.volume = Math.min(1, Math.max(0, volume));
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
@@ -86,7 +95,10 @@ const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
               className={`puzzle-card ${isHovered ? 'hovered' : ''}`}
               onMouseEnter={() => setHoveredIndex(i)}
               onMouseLeave={() => setHoveredIndex(null)}
-              onClick={() => onSelect && onSelect(img.src)}
+              onClick={() => {
+                playEnterSound();
+                onSelect && onSelect(img.src);
+              }}
               role="listitem"
             >
               <div className="puzzle-card-inner">

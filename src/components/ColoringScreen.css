@@ -2021,3 +2021,178 @@ select:focus {
     transform: translateX(0);
   }
 }
+
+/* Hikaye Modal Stilleri */
+.story-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(0, 0, 0, 0.8);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  animation: modalFadeIn 0.3s ease-out;
+}
+
+.story-modal {
+  background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 50%, #fd79a8 100%);
+  border-radius: 20px;
+  padding: 0;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  animation: modalSlideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  border: 3px solid #fff;
+}
+
+.story-header {
+  background: linear-gradient(135deg, #6c5ce7, #a29bfe);
+  padding: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+}
+
+.story-title {
+  color: white;
+  font-size: 1.4rem;
+  font-weight: bold;
+  margin: 0;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.story-close {
+  background: rgba(255, 255, 255, 0.2);
+  border: none;
+  color: white;
+  font-size: 1.5rem;
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.story-close:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: scale(1.1);
+}
+
+.story-content {
+  padding: 25px;
+}
+
+.story-text {
+  color: #2d3436;
+  font-size: 1.1rem;
+  line-height: 1.6;
+  margin-bottom: 20px;
+  text-align: justify;
+  font-family: 'Comic Sans MS', cursive, sans-serif;
+}
+
+.story-footer {
+  text-align: center;
+  padding-top: 15px;
+  border-top: 2px dashed rgba(255, 255, 255, 0.5);
+}
+
+.story-magic {
+  color: #6c5ce7;
+  font-weight: bold;
+  font-size: 1rem;
+  animation: sparkle 2s infinite;
+}
+
+/* Hikaye Butonu */
+.floating-story {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 60px;
+  height: 60px;
+  background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+  border: none;
+  border-radius: 50%;
+  font-size: 1.8rem;
+  cursor: pointer;
+  box-shadow: 0 8px 25px rgba(253, 121, 168, 0.4);
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid white;
+}
+
+.floating-story:hover {
+  transform: scale(1.1) rotate(5deg);
+  box-shadow: 0 12px 35px rgba(253, 121, 168, 0.6);
+}
+
+.floating-story:active {
+  transform: scale(0.95);
+}
+
+/* Animasyonlar */
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8) translateY(-50px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes sparkle {
+  0%, 100% {
+    text-shadow: 0 0 5px #6c5ce7;
+  }
+  50% {
+    text-shadow: 0 0 15px #fd79a8, 0 0 25px #fdcb6e;
+  }
+}
+
+/* Responsive - Hikaye Modal */
+@media (max-width: 768px) {
+  .story-modal {
+    width: 95%;
+    max-height: 85vh;
+  }
+  
+  .story-title {
+    font-size: 1.2rem;
+  }
+  
+  .story-text {
+    font-size: 1rem;
+  }
+  
+  .floating-story {
+    width: 50px;
+    height: 50px;
+    font-size: 1.5rem;
+    bottom: 15px;
+    right: 15px;
+  }
+}
