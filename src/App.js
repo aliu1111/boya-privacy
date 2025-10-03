@@ -10,12 +10,13 @@ import PuzzleGame from './components/PuzzleGame';
 import LoadingTransition from './components/LoadingTransition';
 import Gallery from './components/Gallery';
 import SplashScreen from './components/SplashScreen';
-import OrientationWarning from './components/OrientationWarning';
+import { useLanguage } from './i18n';
 // Masal boyama resimleri dinamik olarak yüklenecek
 import gameMusic from './assets/homeses/homeses.mp3';
 
 function App() {
-  const [currentScreen, setCurrentScreen] = useState('orientation');
+  const { t } = useLanguage();
+  const [currentScreen, setCurrentScreen] = useState('splash');
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [selectedColoringImage, setSelectedColoringImage] = useState(null);
   const [isFairyTaleMode, setIsFairyTaleMode] = useState(false);
@@ -80,7 +81,7 @@ function App() {
   };
 
   const handleStartFreeMode = () => {
-    navigateWithLoading('freemode', 'Serbest boyama hazırlanıyor...');
+    navigateWithLoading('freemode', t('preparingFreePaint'));
   };
 
   const handleSelectTemplate = (template) => {
@@ -99,7 +100,7 @@ function App() {
     const randomFairyTaleImage = getRandomFairyTaleImage();
     setSelectedColoringImage(randomFairyTaleImage);
     setIsFairyTaleMode(true);
-    navigateWithLoading('coloring', 'Masal boyama hazırlanıyor...');
+    navigateWithLoading('coloring', t('preparingFairyTale'));
   };
 
   const handleNextTemplate = () => {
@@ -108,7 +109,7 @@ function App() {
       const randomFairyTaleImage = getRandomFairyTaleImage();
       setSelectedColoringImage(randomFairyTaleImage);
     } else {
-      // Normal modda random boyama resmi seç
+      // In normal mode select a random coloring image
       try {
         const ctx = require.context('./assets/boyama', false, /\.(png|jpe?g|webp)$/i);
         const keys = ctx.keys();
@@ -116,15 +117,15 @@ function App() {
         const randomImage = ctx(keys[randomIndex]);
         setSelectedColoringImage(randomImage);
       } catch (e) {
-        console.error('Boyama resmi seçilemedi:', e);
+        console.error('Failed to select coloring image:', e);
       }
     }
-    navigateWithLoading('coloring', 'Yeni resim yükleniyor...');
+    navigateWithLoading('coloring', t('loadingNewImage'));
   };
 
   const handlePickColoringImage = (imgSrc) => {
     setSelectedColoringImage(imgSrc);
-    navigateWithLoading('coloring', 'Boyama sayfası açılıyor...');
+    navigateWithLoading('coloring', t('openingPage'));
   };
 
   const handleStartPuzzle = () => {
@@ -133,7 +134,7 @@ function App() {
 
   const handleStartPuzzleGame = (img) => {
     setSelectedPuzzleImage(img);
-    navigateWithLoading('puzzle-game', 'Puzzle hazırlanıyor...');
+    navigateWithLoading('puzzle-game', t('preparingPuzzle'));
   };
 
   // Random puzzle seçme fonksiyonu
@@ -164,32 +165,28 @@ function App() {
     const newPuzzleImage = getRandomPuzzleImage();
     if (newPuzzleImage) {
       setSelectedPuzzleImage(newPuzzleImage);
-      navigateWithLoading('puzzle-game', 'Yeni puzzle yükleniyor...');
+      navigateWithLoading('puzzle-game', t('loadingNewPuzzle'));
     }
   };
 
   const handleBackToHome = () => {
-    // Geri dönüşte önce kısa bir loading göster, sonra ana sayfayı aç
+    // On back, show a brief loading then open home
     setSelectedTemplate(null);
     setSelectedColoringImage(null);
     setIsFairyTaleMode(false);
     setCustomColoringImages(null);
     setSelectedPuzzleImage(null);
-    navigateWithLoading('home', 'Loading...', 1200);
+    navigateWithLoading('home', t('loading'), 1200);
   };
 
-  // Orientation warning tamamlandığında splash'e geç
-  const handleOrientationComplete = () => {
-    setCurrentScreen('splash');
-  };
-
-  // Splash screen tamamlandığında home'a geç
+  // Splash screen tamamlandığında kısa loading ile home'a geç
   const handleSplashComplete = () => {
-    setCurrentScreen('home');
+    // Kısa bir loading ile yumuşak geçiş
+    navigateWithLoading('home', t('preparing'), 1300);
   };
 
   const handleOpenGallery = () => {
-    navigateWithLoading('gallery', 'Galeri açılıyor...', 1000);
+    navigateWithLoading('gallery', t('openingGallery'), 1000);
   };
 
   // Resim kaydetme fonksiyonu
@@ -197,15 +194,22 @@ function App() {
     const newArtwork = {
       id: Date.now(),
       imageData: imageData,
-      timestamp: new Date().toLocaleString()
+      timestamp: new Date().toLocaleString(
+        navigator.language || 'tr-TR',
+        { 
+          year: 'numeric', 
+          month: '2-digit', 
+          day: '2-digit', 
+          hour: '2-digit', 
+          minute: '2-digit' 
+        }
+      )
     };
     setSavedArtworks(prev => [newArtwork, ...prev]); // Yeni resmi başa ekle
   };
 
   const renderCurrentScreen = () => {
     switch (currentScreen) {
-      case 'orientation':
-        return <OrientationWarning onComplete={handleOrientationComplete} />;
       case 'splash':
         return <SplashScreen onComplete={handleSplashComplete} />;
       case 'home':

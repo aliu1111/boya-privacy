@@ -9,7 +9,7 @@ import mapleLeafImage from '../assets/homebackgorund/maple-leaf.png.png';
 import sunImage from '../assets/homebackgorund/sun.png.png';
 // settings icon removed; using a minimal text glyph instead
 import SettingsModal from './SettingsModal';
-// Yeni buton background resimleri
+  // Button background images
 import serbestBoyamaImage from '../assets/homebackgorund/serbest-boyama.png.jpg';
 import boyamaImage from '../assets/homebackgorund/boyama.png.jpg';
 import masalBoyamaImage from '../assets/homebackgorund/masal.boyama.jpg';
@@ -17,13 +17,15 @@ import puzzleImage from '../assets/homebackgorund/puzzle.png.jpg';
 // Ses efektleri
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
+import { useLanguage } from '../i18n';
 // Balonlar devre dışı
 
 const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStartFairyTaleColoring, onStartPuzzle, volume = 0.7, muted = false, onChangeVolume, onToggleMute, savedArtworks = [], onOpenGallery = () => {} }) => {
+  const { t } = useLanguage();
   const [hoveredButton, setHoveredButton] = useState(null);
   const [showFloatingBalloons, setShowFloatingBalloons] = useState(false);
 
-  // Farklı yaprak türleri
+  // Different leaf types
   const leafTypes = [
     { image: leafImage, name: 'leaf' },
     { image: greenTeaImage, name: 'green-tea' },
@@ -32,14 +34,14 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
     { image: greenTeaImage, name: 'green-tea' }
   ];
 
-  // Ana butonlar - sağ tarafta 4 tane kare
+  // Main buttons - 4 squares on the right
   const gameTypes = [
     {
       id: 'freemode',
-      name: 'Serbest Boyama',
+      name: t('freePaint'),
       icon: '🎨',
       color: '#FF6B9D',
-      description: 'Çiz ve boya!',
+      description: t('freePaintDesc'),
       backgroundImage: serbestBoyamaImage,
       action: () => {
         playEnterSound();
@@ -48,10 +50,10 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
     },
     {
       id: 'button2',
-      name: 'Boyama',
+      name: t('coloring'),
       icon: '🌸',
       color: '#87CEEB',
-      description: 'Çiçeği boya!',
+      description: t('coloringDesc'),
       backgroundImage: boyamaImage,
       action: () => {
         playEnterSound();
@@ -60,10 +62,10 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
     },
     {
       id: 'button3',
-      name: 'Masal Boyama',
+      name: t('fairyTale'),
       icon: '📖',
       color: '#98FB98',
-      description: 'Masal resimlerini boya!',
+      description: t('fairyTaleDesc'),
       backgroundImage: masalBoyamaImage,
       action: () => {
         playEnterSound();
@@ -72,10 +74,10 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
     },
     {
       id: 'button4',
-      name: 'Puzzle',
+      name: t('puzzle'),
       icon: '🧩',
       color: '#FFD700',
-      description: 'Parçaları birleştir!',
+      description: t('puzzleDesc'),
       backgroundImage: puzzleImage,
       action: () => {
         playEnterSound();
@@ -122,7 +124,7 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
           playEnterSound();
           onOpenGallery();
         }} 
-        title="Kaydedilenler"
+        title={t('saved')}
       >
         🖼️
         {savedArtworks.length > 0 && (
@@ -134,7 +136,7 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
       <button className="settings-fab" onClick={() => {
         playEnterSound();
         setShowSettings(true);
-      }} title="Ayarlar">⚙️</button>
+      }} title={t('settings')}>⚙️</button>
       {/* Background Scene */}
       <div className="background-scene">
         <div className="sun-container">
@@ -171,13 +173,13 @@ const HomeScreen = ({ onStartFreeMode, onSelectTemplate, onStartColoring, onStar
             <div className="character-container">
               <img 
                 src={characterImage} 
-                alt="Boyama Karakteri" 
+                alt={t('paintingCharacter')} 
                 className="main-character"
               />
-              {/* Konuşma Bulutu */}
-              <div className="speech-bubble" aria-label="karşılama">
-                <img src={bubbleImage} alt="Konuşma Bulutu" className="bubble-img" />
-                <div className="bubble-text">Boyama oyununa hoş geldin!</div>
+              {/* Speech Bubble */}
+              <div className="speech-bubble" aria-label="welcome">
+                <img src={bubbleImage} alt={t('speechBubble')} className="bubble-img" />
+                <div className="bubble-text">{t('welcome')}</div>
               </div>
             </div>
           </div>

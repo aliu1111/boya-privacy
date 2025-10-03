@@ -1,41 +1,37 @@
 import React, { useEffect, useState } from 'react';
 import './OrientationWarning.css';
+import { useLanguage } from '../i18n';
 
 const OrientationWarning = ({ onComplete }) => {
-  const [isPortrait, setIsPortrait] = useState(true);
+  const { t } = useLanguage();
+  const [isLandscape, setIsLandscape] = useState(false);
 
   useEffect(() => {
     const checkOrientation = () => {
-      const isCurrentlyPortrait = window.innerHeight > window.innerWidth;
-      setIsPortrait(isCurrentlyPortrait);
+      const isCurrentlyLandscape = window.innerWidth > window.innerHeight;
+      setIsLandscape(isCurrentlyLandscape);
       
-      // Eğer yatay konuma geçtiyse hemen devam et
-      if (!isCurrentlyPortrait) {
+      // If in landscape, proceed immediately
+      if (isCurrentlyLandscape) {
         onComplete();
       }
     };
 
-    // İlk kontrol
+    // Initial check
     checkOrientation();
 
-    // Orientation değişikliklerini dinle
+    // Listen to orientation changes
     window.addEventListener('resize', checkOrientation);
     window.addEventListener('orientationchange', checkOrientation);
-
-    // 3 saniye sonra her durumda geç (sadece uyarı amaçlı)
-    const timer = setTimeout(() => {
-      onComplete();
-    }, 3000);
 
     return () => {
       window.removeEventListener('resize', checkOrientation);
       window.removeEventListener('orientationchange', checkOrientation);
-      clearTimeout(timer);
     };
   }, [onComplete]);
 
-  // Sadece dikey konumdayken göster
-  if (!isPortrait) {
+  // Only show when in portrait (not landscape)
+  if (isLandscape) {
     return null;
   }
 
@@ -50,7 +46,7 @@ const OrientationWarning = ({ onComplete }) => {
       </div>
       
       <div className="message">
-        Telefonu yatay çevirin
+        {t('orientationWarning')}
       </div>
     </div>
   );

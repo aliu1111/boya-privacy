@@ -1,10 +1,12 @@
 import React from 'react';
 import './Gallery.css';
+import { useLanguage } from '../i18n';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 const Gallery = ({ onBack, savedArtworks = [], muted = false, volume = 0.7 }) => {
+  const { t } = useLanguage();
   // Çıkış sesi çalma fonksiyonu
   const playExitSound = () => {
     if (muted) return;
@@ -57,23 +59,23 @@ const Gallery = ({ onBack, savedArtworks = [], muted = false, volume = 0.7 }) =>
       <div className="gallery-header">
         <button className="gallery-back-btn" onClick={handleBack}>
           <span className="back-icon">←</span>
-          <span className="back-text">Geri</span>
+          <span className="back-text">{t('back')}</span>
         </button>
         <div className="gallery-title-section">
           <h1 className="gallery-title">
-            Galeri
+            {t('gallery')}
           </h1>
         </div>
         <div className="gallery-stats">
           <div className="stats-number">{savedArtworks.length}</div>
-          <div className="stats-label">eser</div>
+          <div className="stats-label">{t('artworks')}</div>
         </div>
       </div>
 
       {/* Content */}
       <div className="gallery-content">
         {savedArtworks.length === 0 ? (
-          <div className="empty-gallery">
+            <div className="empty-gallery">
             <div className="empty-illustration">
               <div className="empty-frame">
                 <div className="frame-border"></div>
@@ -88,21 +90,20 @@ const Gallery = ({ onBack, savedArtworks = [], muted = false, volume = 0.7 }) =>
               </div>
             </div>
             <div className="empty-content">
-              <h2 className="empty-title">Henüz hiç eser yok</h2>
+              <h2 className="empty-title">{t('noArtworks')}</h2>
               <p className="empty-description">
-                Boyama yaparken <span className="highlight">kaydet</span> butonuna basarak 
-                eserlerini buraya kaydedebilirsin!
+                {t('noArtworksDesc')}
               </p>
               <div className="empty-tip">
                 <span className="tip-icon">💡</span>
-                <span>İlk eserini oluşturmaya başla!</span>
+                <span>{t('startCreating')}</span>
               </div>
             </div>
           </div>
         ) : (
           <div className="artworks-section">
             <div className="section-header">
-              <h2 className="section-title">Koleksiyonum</h2>
+              <h2 className="section-title">{t('myCollection')}</h2>
               <div className="section-line"></div>
             </div>
             <div className="artworks-grid">
@@ -115,25 +116,25 @@ const Gallery = ({ onBack, savedArtworks = [], muted = false, volume = 0.7 }) =>
                   >
                     <img 
                       src={artwork.imageData} 
-                      alt={`Eser ${index + 1}`}
+                      alt={`${t('artwork')} ${index + 1}`}
                       className="artwork-image"
                     />
                     <div className="artwork-overlay">
                       <div className="overlay-content">
                         <div className="zoom-hint">
                           <span className="zoom-icon">🔍</span>
-                          <span className="zoom-text">Yakınlaştır</span>
+                          <span className="zoom-text">{t('zoom')}</span>
                         </div>
                       </div>
                     </div>
                     <div className="artwork-number">#{index + 1}</div>
                   </div>
                   <div className="artwork-info">
-                    <h3 className="artwork-title">Sanat Eseri #{index + 1}</h3>
+                    <h3 className="artwork-title">{t('artwork')} #{index + 1}</h3>
                     <p className="artwork-date">{artwork.timestamp}</p>
                     <div className="artwork-badge">
                       <span className="badge-icon">✨</span>
-                      <span className="badge-text">Özgün</span>
+                      <span className="badge-text">{t('original')}</span>
                     </div>
                   </div>
                 </div>
@@ -151,7 +152,7 @@ const Gallery = ({ onBack, savedArtworks = [], muted = false, volume = 0.7 }) =>
           </button>
           <img 
             src={selectedImage.imageData} 
-            alt={`Eser ${selectedImage.index + 1}`}
+            alt={`${t('artwork')} ${selectedImage.index + 1}`}
             className="modal-image"
             onClick={(e) => e.stopPropagation()}
           />

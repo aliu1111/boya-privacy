@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import './SplashScreen.css';
 import loadingImage from '../assets/loading ekranı/loadıng.png.jpg';
+import { useLanguage } from '../i18n';
 
 const SplashScreen = ({ onComplete }) => {
+  const { t } = useLanguage();
   const [progress, setProgress] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
   const [isFadingOut, setIsFadingOut] = useState(false);
@@ -16,17 +18,18 @@ const SplashScreen = ({ onComplete }) => {
           clearInterval(progressInterval);
           setIsCompleted(true);
 
-          // Kısa bir kutlama anı, sonra hemen ekranı hazırla ve fade-out ile aç
+          // Yumuşak geçiş için fade-out başlat
           setTimeout(() => {
-            // Önce ana uygulamayı başlat (arkada hazır olsun)
-            onComplete();
-            // Ardından splash'ı şeffaflığa düşür
             setIsFadingOut(true);
-            // Fade-out bitince tamamen kaldır
+            // Fade-out başladıktan sonra loading ekranını başlat
             setTimeout(() => {
-              setIsMounted(false);
-            }, 800); // CSS fade süresi ile uyumlu
-          }, 600);
+              onComplete();
+              // Fade-out bitince tamamen kaldır
+              setTimeout(() => {
+                setIsMounted(false);
+              }, 500); // Fade-out süresinin geri kalanı
+            }, 200); // Fade-out başladıktan 200ms sonra
+          }, 300); // %100'e ulaştıktan 300ms sonra
 
           return 100;
         }
@@ -65,7 +68,7 @@ const SplashScreen = ({ onComplete }) => {
             <div className="loading-bar-shine"></div>
           </div>
           <div className="loading-text">
-            {isCompleted ? 'Tamamlandı! 🎉' : `Yükleniyor... ${Math.round(progress)}%`}
+            {t('loadingProgress')} {Math.round(progress)}%
           </div>
         </div>
       </div>

@@ -1,7 +1,9 @@
 import React from 'react';
 import './ColorPalette.css';
+import { useLanguage } from '../i18n';
 
 const ColorPalette = ({ currentColor, onColorChange }) => {
+  const { t } = useLanguage();
   const colors = [
     '#FF6B6B', // Kırmızı
     '#4ECDC4', // Turkuaz
@@ -23,7 +25,7 @@ const ColorPalette = ({ currentColor, onColorChange }) => {
 
   return (
     <div className="color-palette">
-      <h3>🎨 Renkler</h3>
+      <h3>🎨 {t('colors')}</h3>
       <div className="color-grid">
         {colors.map((color, index) => (
           <button
@@ -31,12 +33,12 @@ const ColorPalette = ({ currentColor, onColorChange }) => {
             className={`color-button ${currentColor === color ? 'active' : ''}`}
             style={{ backgroundColor: color }}
             onClick={() => onColorChange(color)}
-            title={`Renk: ${color}`}
+            title={`${t('color')}: ${color}`}
           />
         ))}
       </div>
       <div className="custom-color">
-        <label htmlFor="color-picker">Özel Renk:</label>
+        <label htmlFor="color-picker">{t('customColor')}:</label>
         <input
           type="color"
           id="color-picker"

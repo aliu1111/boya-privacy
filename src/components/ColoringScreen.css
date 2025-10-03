@@ -1503,7 +1503,7 @@ select:focus {
 /* Floating back button for coloring */
 .floating-back {
   position: fixed;
-  top: 30px; /* 20px daha yukarı çekildi */
+  top: 5px; /* Daha da yukarı */
   right: 160px; /* +2 tık daha sağa */
   width: 56px;
   height: 56px;
@@ -1527,7 +1527,7 @@ select:focus {
 /* Floating save button for coloring */
 .floating-save {
   position: fixed;
-  top: 90px; /* 20px daha yukarı çekildi */
+  top: 65px; /* Daha da yukarı */
   right: 160px; /* +2 tık daha sağa */
   width: 56px;
   height: 56px;
@@ -1551,7 +1551,7 @@ select:focus {
 /* Floating clear button for coloring */
 .floating-clear {
   position: fixed;
-  top: 150px; /* 20px daha yukarı çekildi */
+  top: 125px; /* Daha da yukarı */
   right: 160px; /* Aynı hizada */
   width: 56px;
   height: 56px;
@@ -1575,7 +1575,7 @@ select:focus {
 /* Floating undo button for coloring */
 .floating-undo {
   position: fixed;
-  top: 210px; /* 20px daha yukarı çekildi */
+  top: 185px; /* Daha da yukarı */
   right: 160px; /* Aynı hizada */
   width: 56px;
   height: 56px;
@@ -2118,7 +2118,7 @@ select:focus {
 /* Hikaye Butonu - Diğer butonların altında */
 .floating-story {
   position: fixed;
-  top: 270px; /* 20px daha yukarı çekildi */
+  top: 245px; /* Daha da yukarı */
   right: 160px; /* Diğer butonlarla aynı hizada */
   width: 56px;
   height: 56px;
@@ -2150,7 +2150,7 @@ select:focus {
 /* İleri Butonu - Hikaye butonunun yerinde (normal boyamada) */
 .floating-next {
   position: fixed;
-  top: 270px; /* Hikaye butonuyla aynı pozisyon */
+  top: 245px; /* Daha da yukarı */
   right: 160px; /* Diğer butonlarla aynı hizada */
   width: 56px;
   height: 56px;
@@ -2181,7 +2181,7 @@ select:focus {
 
 /* Masal modunda hikaye butonu en alta */
 .fairy-tale-mode .floating-story {
-  top: 330px; /* İleri butonunun eski pozisyonu */
+  top: 305px; /* Daha da yukarı */
 }
 
 /* Masal modunda responsive */

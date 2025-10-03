@@ -2,7 +2,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import './ColoringScreen.css';
 import brushImage from '../assets/brush/brush.png.jpg';
-// Ses efektleri
+import { useLanguage } from '../i18n';
+// Sound effects
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
@@ -18,71 +19,57 @@ const defaultImage = (() => {
 })();
 
 const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, volume = 0.7, onSaveArtwork, onNextTemplate }) => {
+  const { t } = useLanguage();
   // Sadece normal resimler kullanılacak
   const actualImageSrc = imageSrc || defaultImage;
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
-  const undoImageRef = useRef(null); // tek adım geri alma için snapshot
+  const undoImageRef = useRef(null); // single-step undo snapshot
   const [selectedColor, setSelectedColor] = useState('#FF6B9D');
   const [showSaveMessage, setShowSaveMessage] = useState(false);
   const [showStoryModal, setShowStoryModal] = useState(false);
 
-  // Masal hikayeleri - resim adına göre
+  // Fairy tale stories - by image name
   const getStoryFromImage = (imageSrc) => {
     if (!imageSrc) return null;
     
     const fileName = imageSrc.split('/').pop().toLowerCase();
     
-    const stories = {
-      'deniz kizi': {
-        title: '🧜‍♀️ Deniz Kızı Ariel',
-        story: 'Derin mavi denizlerin en güzel köşesinde yaşayan genç deniz kızı, renkli mercanlar arasında yüzer ve balıklarla dans ederdi. İnci kolyesi parlar, saçları dalgalar gibi dalgalanırdı. En büyük hayali deniz yüzeyine çıkıp yıldızları görmekti. Sesi o kadar güzeldi ki, tüm deniz canlıları onu dinlemeye gelirdi...'
-      },
-      'ejderha': {
-        title: '🐉 Dostane Ejderha',
-        story: 'Yüksek dağların tepesinde yaşayan bu ejderha, görünüşünün aksine çok nazik kalpliydi. Ağzından ateş yerine gökkuşağı çıkarır, çocuklara sihirli hikayeler anlatırdı. Köylülere yardım eder, kaybolanlara yol gösterirdi. Bulutların arasında uçar, yıldızlarla oynardı...'
-      },
-      'kelebek kiz': {
-        title: '🦋 Kelebek Peri',
-        story: 'Büyülü ormanda yaşayan kelebek peri, renkli kanatlarıyla çiçekten çiçeğe uçardı. Çiçeklerle konuşabilen özel bir güce sahipti. Dokunduğu her çiçek daha da güzelleşir, bahçeler cennet gibi olurdu. Kelebeklerle dans eder, arılarla şarkı söylerdi...'
-      },
-      'masal boyama1': {
-        title: '🏰 Büyülü Şato',
-        story: 'Yüksek tepelerde yer alan bu büyülü şato, içinde sihirli yaratıkların yaşadığı efsanevi bir yerdi. Duvarları altından, pencereleri kristalden yapılmıştı. Her gece yıldızlar şatonun kubbelerinde dans eder, ay ışığı merdivenleri gümüş gibi parlardı...'
-      },
-      'melekkiz': {
-        title: '👼 Melek Kız',
-        story: 'Beyaz kanatları olan bu küçük melek, gökyüzünden dünyaya iyilik yaymaya gelirdi. Elindeki sihirli değnek ile üzgün çocukları güldürür, hasta hayvanları iyileştirirdi. Bulutların üstünde yaşar, yıldızlarla arkadaştı. Gittiği her yere sevgi ve mutluluk saçardı...'
-      },
-      'minik cadi': {
-        title: '🧙‍♀️ Sevimli Cadı',
-        story: 'Bu sevimli küçük cadı, kötülük değil sadece iyilik büyüleri yapardı. Süpürgesiyle uçar, şapkasından tavşanlar çıkarırdı. Büyülü kazanında çikolata ve şeker pişirir, tüm çocuklara dağıtırdı. Onun büyüleri hep sevgi ve neşe doluydu...'
-      },
-      'prens': {
-        title: '🤴 Cesur Prens',
-        story: 'Altın taçlı genç prens, krallığında adaleti ve barışı korumak için yaşardı. Beyaz atıyla ülkesini gezer, halka yardım ederdi. Kalbi altın kadar temiz, cesareti aslan kadar büyüktü. Her zaman doğruyu savunur, zayıfları korurdu...'
-      },
-      'prenses': {
-        title: '👸 Gül Prensesi',
-        story: 'Güller kraliçesi olan bu prenses, sarayının bahçesinde en güzel çiçekleri yetiştirirdi. Onun elleri değdiği her gül daha da güzelleşir, kokusu tüm krallığa yayılırdı. Kuşlarla konuşur, kelebeklerle dans ederdi. Kalbi çiçekler kadar güzel ve temizdi...'
-      },
-      'sovalye': {
-        title: '⚔️ Şövalye',
-        story: 'Parlak zırhı ile tanınan bu şövalye, zayıfları korumak ve adaleti sağlamak için yaşardı. Atıyla dört nala koşar, her zaman iyiliğin yanında dururdu. Kalkanında barış, kılıcında adalet vardı. Cesaretiyle herkese ilham verir, kötülükle savaşırdı...'
-      }
+    const storyKeys = {
+      'deniz kizi': { title: 'mermaidTitle', story: 'mermaidStory' },
+      'denizkizi': { title: 'mermaidTitle', story: 'mermaidStory' },
+      'ejderha': { title: 'dragonTitle', story: 'dragonStory' },
+      'dragon': { title: 'dragonTitle', story: 'dragonStory' },
+      'kelebek': { title: 'butterflyTitle', story: 'butterflyStory' },
+      'butterfly': { title: 'butterflyTitle', story: 'butterflyStory' },
+      'masal boyama1': { title: 'castleTitle', story: 'castleStory' },
+      'castle': { title: 'castleTitle', story: 'castleStory' },
+      'melek': { title: 'angelTitle', story: 'angelStory' },
+      'angel': { title: 'angelTitle', story: 'angelStory' },
+      'cadi': { title: 'witchTitle', story: 'witchStory' },
+      'witch': { title: 'witchTitle', story: 'witchStory' },
+      'prens': { title: 'princeTitle', story: 'princeStory' },
+      'prince': { title: 'princeTitle', story: 'princeStory' },
+      'prenses': { title: 'princessTitle', story: 'princessStory' },
+      'princess': { title: 'princessTitle', story: 'princessStory' },
+      'sovalye': { title: 'knightTitle', story: 'knightStory' },
+      'knight': { title: 'knightTitle', story: 'knightStory' }
     };
 
     // Dosya adından hikayeyi bul
-    for (const [key, value] of Object.entries(stories)) {
-      if (fileName.includes(key.replace(' ', ''))) {
-        return value;
+    for (const [key, value] of Object.entries(storyKeys)) {
+      if (fileName.includes(key.replace(/\s/g, ''))) {
+        return {
+          title: t(value.title),
+          story: t(value.story)
+        };
       }
     }
 
     // Varsayılan hikaye
     return {
-      title: '✨ Büyülü Hikaye',
-      story: 'Bu güzel resmin içinde sihirli bir hikaye saklı... Hayal gücünü kullan ve kendi masalını yarat! Renklerle bu hikayeyi hayata geçir...'
+      title: t('defaultStoryTitle'),
+      story: t('defaultStory')
     };
   };
 
@@ -102,14 +89,14 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     audio.play().catch(() => {}); // Hata durumunda sessiz geç
   };
 
-  // Geri butonu için ses efektli wrapper
+  // Back button sound wrapper
   const handleBack = () => {
     playExitSound();
     onBack();
   };
   const [isImageLoaded, setIsImageLoaded] = useState(false);
   const isFillingRef = useRef(false);
-  // İşlem göstergesi kaldırıldı - daha akıcı boyama için
+  // Progress indicator removed - smoother painting
 
   // Renk paleti
   const colors = [
@@ -269,7 +256,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext('2d');
     const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-    // Geri alma için mevcut görüntünün bir kopyasını sakla (tek adım)
+    // For undo, store a copy of the current image (single step)
     try {
       undoImageRef.current = new ImageData(new Uint8ClampedArray(imageData.data), imageData.width, imageData.height);
     } catch (e) {
@@ -293,7 +280,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     let startB = data[startIndex + 2];
     let startA = data[startIndex + 3];
     
-    // Şeffaf alana tıklandıysa boyama yapma
+    // Do not paint when clicking transparent area
     if (startA === 0) {
       isFillingRef.current = false;
       return;
@@ -512,7 +499,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     const clampedX = Math.max(0, Math.min(canvas.width - 1, x));
     const clampedY = Math.max(0, Math.min(canvas.height - 1, y));
 
-    // Anında boyama - loading göstergesi yok
+    // Instant painting - no loading indicator
     floodFill(clampedX, clampedY, selectedColor);
   };
 
@@ -525,7 +512,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     try {
       const canvas = canvasRef.current;
       if (!canvas) {
-        console.warn('Canvas mevcut değil - kaydetme iptal edildi');
+        console.warn('Canvas not available - save cancelled');
         return;
       }
       
@@ -544,19 +531,19 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       exctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
       exctx.drawImage(canvas, 0, 0);
       
-      // JPEG ile kaydet: bazı cihazlarda PNG + saydamlık galeri minide koyu görünüm yapıyor
+      // Save as JPEG: some devices show dark miniatures for PNG + transparency
       const imageData = exportCanvas.toDataURL('image/jpeg', 0.92);
       
-      // Oyun içine kaydet
+      // Save inside game
       if (onSaveArtwork) {
         onSaveArtwork(imageData);
         
-        // Kaydetme mesajını göster
+        // Show save message
         setShowSaveMessage(true);
         setTimeout(() => setShowSaveMessage(false), 2000); // 2 saniye sonra kaldır
       }
     } catch (error) {
-      console.error('Kaydetme hatası:', error);
+      console.error('Save error:', error);
       // Hata durumunda kullanıcıya bilgi ver
       alert('Resim kaydedilirken bir hata oluştu.');
     }
@@ -568,11 +555,11 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       const ctx = canvas.getContext('2d');
       if (undoImageRef.current) {
         ctx.putImageData(undoImageRef.current, 0, 0);
-        // Sadece tek adım geri alma: bir kez kullandıktan sonra temizle
+        // Single-step undo: clear after one use
         undoImageRef.current = null;
       }
     } catch (err) {
-      // geri alma sırasında sorun olursa sessizce geç
+      // silently pass on undo problems
     }
   };
 
@@ -584,28 +571,28 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       }}
     >
       {onBack && (
-        <button className="floating-back" onClick={handleBack} title="Geri">⟵</button>
+        <button className="floating-back" onClick={handleBack} title={t('back')}>⟵</button>
       )}
       
       {/* Save Button */}
       <button className="floating-save" onClick={() => {
         playEnterSound();
         saveArtwork();
-      }} title="Kaydet">
+      }} title={t('save')}>
         ✓
       </button>
       {/* Clear/Reset Button */}
       <button className="floating-clear" onClick={() => {
         playEnterSound();
         resetImage();
-      }} title="Temizle">
+      }} title={t('clear')}>
         🗑️
       </button>
       {/* Undo Button */}
       <button className="floating-undo" onClick={() => {
         playEnterSound();
         undoLastAction();
-      }} title="Geri Al">
+      }} title={t('undo')}>
         ↶
       </button>
       
@@ -614,7 +601,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
         <button className="floating-story" onClick={() => {
           playEnterSound();
           setShowStoryModal(true);
-        }} title="Hikaye">
+        }} title={t('story')}>
           📖
         </button>
       )}
@@ -624,7 +611,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
         <button className="floating-next" onClick={() => {
           playEnterSound();
           onNextTemplate();
-        }} title="Sonraki Şablon">
+        }} title={t('nextTemplate')}>
           ➡️
         </button>
       )}
@@ -632,7 +619,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       {/* Save Success Message */}
       {showSaveMessage && (
         <div className="save-message">
-          <span>✅ Resim kaydedildi!</span>
+          <span>{t('saved_message')}</span>
         </div>
       )}
       {/* Bu sayfada üst araç çubuğu yok */}
@@ -654,7 +641,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
             {!isImageLoaded && (
               <div className="loading-overlay">
                 <div className="loading-spinner"></div>
-                <p>Resim yükleniyor...</p>
+                <p>{t('imageLoading')}</p>
               </div>
             )}
           </div>
@@ -714,7 +701,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
                 {getStoryFromImage(imageSrc)?.story || 'Bu güzel resmin içinde sihirli bir hikaye saklı...'}
               </div>
               <div className="story-footer">
-                <span className="story-magic">✨ Hayal gücünle boyamaya devam et! ✨</span>
+                <span className="story-magic">✨ {t('continueColoring')} ✨</span>
               </div>
             </div>
           </div>

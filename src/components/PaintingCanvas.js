@@ -2,11 +2,13 @@ import React, { useRef, useEffect, useState } from 'react';
 import BrushControls from './BrushControls';
 import './PaintingCanvas.css';
 import brushImage from '../assets/brush/brush.png.jpg';
+import { useLanguage } from '../i18n';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) => {
+  const { t } = useLanguage();
   const canvasRef = useRef(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [currentColor, setCurrentColor] = useState('#FF6B6B');
@@ -296,22 +298,22 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
       {/* Sağ üst aksiyonlar */}
       <div className="top-right-actions">
         {onBack && (
-          <button className="action-btn back" onClick={handleBack}>⟵</button>
+          <button className="action-btn back" onClick={handleBack} title={t('back')}>⟵</button>
         )}
         <button className="action-btn clear" onClick={() => {
           playEnterSound();
           clearCanvas();
-        }}>⟲</button>
+        }} title={t('clear')}>⟲</button>
         <button className="action-btn save" onClick={() => {
           playEnterSound();
           saveArtwork();
-        }}>💾</button>
+        }} title={t('save')}>💾</button>
       </div>
       
       {/* Kaydetme mesajı */}
       {showSaveMessage && (
         <div className="save-message">
-          ✅ Fotoğraf Kaydedildi!
+          {t('saved_message')}
         </div>
       )}
 

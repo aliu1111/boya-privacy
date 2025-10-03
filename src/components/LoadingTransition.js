@@ -1,7 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import './LoadingTransition.css';
 
-const LoadingTransition = ({ isVisible, message = "Yükleniyor..." }) => {
+import { useLanguage } from '../i18n';
+
+const LoadingTransition = ({ isVisible, message }) => {
+  const { t } = useLanguage();
+  const displayMessage = message || t('loading');
   const [shouldRender, setShouldRender] = useState(isVisible);
   const [isFadingOut, setIsFadingOut] = useState(false);
   const timeoutRef = useRef(null);
@@ -39,7 +43,7 @@ const LoadingTransition = ({ isVisible, message = "Yükleniyor..." }) => {
 
       {/* 📝 Basit Mesaj */}
       <div className="simple-message">
-        <div className="message-text">{message}</div>
+        <div className="message-text">{displayMessage}</div>
         <div className="loading-dots">
           <span></span>
           <span></span>

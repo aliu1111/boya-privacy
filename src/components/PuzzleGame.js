@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import './HomeScreen.css';
 import LoadingTransition from './LoadingTransition';
+import { useLanguage } from '../i18n';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -27,6 +28,7 @@ const getDefaultPuzzle = () => {
 };
 
 const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.7 }) => {
+  const { t } = useLanguage();
   const [gridSize, setGridSize] = useState(2);
   const [order, setOrder] = useState([]);
   const [selected, setSelected] = useState(null);
@@ -220,7 +222,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
   return (
     <div className="coloring-select">
       <div className="select-header" style={{ justifyContent: 'flex-start' }}>
-        <button className="back-fab" onClick={handleBack}>✕</button>
+        <button className="back-fab" onClick={handleBack} title={t('back')}>✕</button>
       </div>
 
       <div style={{ padding: 20, display: 'flex', flexDirection: 'row', alignItems: 'flex-start', gap: 30, overflow: 'hidden' }}>
@@ -250,7 +252,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
               </svg>
               <div className="btn-labels">
                 <span className="difficulty-number">2×2</span>
-                <span className="difficulty-label">Kolay</span>
+                <span className="difficulty-label">{t('easy')}</span>
               </div>
             </button>
             <button 
@@ -271,7 +273,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
               </svg>
               <div className="btn-labels">
                 <span className="difficulty-number">3×3</span>
-                <span className="difficulty-label">Orta</span>
+                <span className="difficulty-label">{t('medium')}</span>
               </div>
             </button>
             <button 
@@ -299,7 +301,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
               </svg>
               <div className="btn-labels">
                 <span className="difficulty-number">4×4</span>
-                <span className="difficulty-label">Zor</span>
+                <span className="difficulty-label">{t('hard')}</span>
               </div>
             </button>
           </div>
@@ -372,7 +374,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
               </svg>
             </div>
             <div className="timer-content">
-              <div className="timer-label">Süre</div>
+              <div className="timer-label">{t('time')}</div>
               <div className="timer-display">{formatTime(timeElapsed)}</div>
             </div>
           </div>
@@ -380,7 +382,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
           {isSolved && (
             <div className="completion-badge">
               <div className="badge-icon">🎉</div>
-              <div className="badge-text">Tamamlandı!</div>
+              <div className="badge-text">{t('puzzleCompleted')}</div>
             </div>
           )}
           
@@ -388,13 +390,13 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
             <button 
               className="next-puzzle-btn"
               onClick={handleNextPuzzle}
-              title="Sonraki Puzzle"
+              title={t('nextTemplate')}
               disabled={isLoadingNext}
             >
               <svg className="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M9 18l6-6-6-6"/>
               </svg>
-              <span className="btn-text">Sonraki</span>
+              <span className="btn-text">{t('next')}</span>
             </button>
           )}
         </div>
@@ -426,7 +428,7 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
       {/* Loading Transition */}
       <LoadingTransition 
         isVisible={isLoadingNext} 
-        message="Yeni Puzzle Yükleniyor..." 
+        message="Loading new puzzle..." 
       />
     </div>
   );

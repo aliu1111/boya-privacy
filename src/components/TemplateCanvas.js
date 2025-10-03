@@ -126,7 +126,7 @@ const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
         try {
           floodFill(context, canvasX, canvasY, currentColor);
         } catch (error) {
-          console.error('Boyama hatası:', error);
+          console.error('Coloring error:', error);
         } finally {
           setIsProcessing(false);
         }
@@ -210,7 +210,7 @@ const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
     
     // If we hit the limit, show a message
     if (processedPixels >= maxPixels) {
-      console.log('Boyama alanı çok büyük, kısmi boyama yapıldı');
+      console.log('Painting area is too large, partial fill applied');
     }
   };
 
@@ -251,7 +251,7 @@ const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
     } else {
       // Fallback to direct download
       const link = document.createElement('a');
-      link.download = `${templateName}-boyama.png`;
+      link.download = `${templateName}-coloring.png`;
       link.href = canvas.toDataURL();
       link.click();
     }
@@ -261,7 +261,7 @@ const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
     <div className="template-canvas-container">
       <div className="template-header">
         <button onClick={onBack} className="back-btn">←</button>
-        <h2>🎨 {coloringTemplates[templateId]?.name || 'Template'} Boyama</h2>
+        <h2>🎨 {coloringTemplates[templateId]?.name || 'Template'} Coloring</h2>
         <div className="template-actions">
           <button 
             onClick={clearCanvas} 
@@ -275,7 +275,7 @@ const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
             className="btn btn-success"
             disabled={isProcessing || isLoading}
           >
-            💾 Kaydet
+            💾 Save
           </button>
         </div>
       </div>
@@ -291,7 +291,7 @@ const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
             <h3>📋 Nasıl Boyayacağım?</h3>
             <ul>
               <li>🎨 Bir renk seç</li>
-              <li>👆 Boyamak istediğin alana tıkla</li>
+              <li>👆 Tap the area you want to color</li>
               <li>✨ Alanın tamami boyanacak</li>
               <li>🔄 Farklı renklerle devam et</li>
             </ul>
@@ -310,13 +310,13 @@ const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
           {isLoading && (
             <div className="loading-overlay">
               <div className="loading-spinner"></div>
-              <p>Şablon yükleniyor...</p>
+              <p>Loading template...</p>
             </div>
           )}
           {isProcessing && (
             <div className="processing-overlay">
               <div className="processing-spinner"></div>
-              <p>Boyama yapılıyor...</p>
+              <p>Applying color...</p>
             </div>
           )}
           <canvas
