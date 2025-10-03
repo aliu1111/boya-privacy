@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.boyaapp.app',
-  appName: 'Boya App',
+  appName: 'PuzzlePaint',
   webDir: 'build',
   plugins: {
     ScreenOrientation: {
