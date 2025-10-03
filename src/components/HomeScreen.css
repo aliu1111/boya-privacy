@@ -603,7 +603,11 @@
   pointer-events: none;
 }
 
-.square-icon,
+.square-icon {
+  position: relative;
+  z-index: 2; /* Overlay'in üstünde */
+}
+
 .square-text {
   position: relative;
   z-index: 2; /* Overlay'in üstünde */
@@ -644,8 +648,8 @@
 }
 
 .square-text h3 {
-  font-size: 1rem;
-  margin: 0 0 4px 0;
+  font-size: 1.1rem;
+  margin: 0 0 2px 0;
   color: #FFF;
   font-weight: bold;
   text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);

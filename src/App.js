@@ -102,6 +102,26 @@ function App() {
     navigateWithLoading('coloring', 'Masal boyama hazırlanıyor...');
   };
 
+  const handleNextTemplate = () => {
+    if (isFairyTaleMode) {
+      // Masal modunda random masal resmi seç
+      const randomFairyTaleImage = getRandomFairyTaleImage();
+      setSelectedColoringImage(randomFairyTaleImage);
+    } else {
+      // Normal modda random boyama resmi seç
+      try {
+        const ctx = require.context('./assets/boyama', false, /\.(png|jpe?g|webp)$/i);
+        const keys = ctx.keys();
+        const randomIndex = Math.floor(Math.random() * keys.length);
+        const randomImage = ctx(keys[randomIndex]);
+        setSelectedColoringImage(randomImage);
+      } catch (e) {
+        console.error('Boyama resmi seçilemedi:', e);
+      }
+    }
+    navigateWithLoading('coloring', 'Yeni resim yükleniyor...');
+  };
+
   const handlePickColoringImage = (imgSrc) => {
     setSelectedColoringImage(imgSrc);
     navigateWithLoading('coloring', 'Boyama sayfası açılıyor...');
@@ -258,6 +278,7 @@ function App() {
             muted={isMuted}
             volume={masterVolume}
             onSaveArtwork={handleSaveArtwork}
+            onNextTemplate={handleNextTemplate}
           />
         );
       case 'gallery':

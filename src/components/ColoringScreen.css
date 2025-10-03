@@ -1503,7 +1503,7 @@ select:focus {
 /* Floating back button for coloring */
 .floating-back {
   position: fixed;
-  top: 80px;
+  top: 30px; /* 20px daha yukarı çekildi */
   right: 160px; /* +2 tık daha sağa */
   width: 56px;
   height: 56px;
@@ -1527,7 +1527,7 @@ select:focus {
 /* Floating save button for coloring */
 .floating-save {
   position: fixed;
-  top: 140px; /* Dikey istif - back butonunun altında */
+  top: 90px; /* 20px daha yukarı çekildi */
   right: 160px; /* +2 tık daha sağa */
   width: 56px;
   height: 56px;
@@ -1551,7 +1551,7 @@ select:focus {
 /* Floating clear button for coloring */
 .floating-clear {
   position: fixed;
-  top: 200px; /* Kaydet butonunun altında */
+  top: 150px; /* 20px daha yukarı çekildi */
   right: 160px; /* Aynı hizada */
   width: 56px;
   height: 56px;
@@ -1575,7 +1575,7 @@ select:focus {
 /* Floating undo button for coloring */
 .floating-undo {
   position: fixed;
-  top: 260px; /* Çöp kovasının altında */
+  top: 210px; /* 20px daha yukarı çekildi */
   right: 160px; /* Aynı hizada */
   width: 56px;
   height: 56px;
@@ -2115,34 +2115,80 @@ select:focus {
   animation: sparkle 2s infinite;
 }
 
-/* Hikaye Butonu */
+/* Hikaye Butonu - Diğer butonların altında */
 .floating-story {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  width: 60px;
-  height: 60px;
+  top: 270px; /* 20px daha yukarı çekildi */
+  right: 160px; /* Diğer butonlarla aynı hizada */
+  width: 56px;
+  height: 56px;
   background: linear-gradient(135deg, #fd79a8, #fdcb6e);
   border: none;
   border-radius: 50%;
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   cursor: pointer;
-  box-shadow: 0 8px 25px rgba(253, 121, 168, 0.4);
-  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  transition: all 0.3s ease;
   z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
   border: 3px solid white;
+  color: white;
 }
 
 .floating-story:hover {
-  transform: scale(1.1) rotate(5deg);
-  box-shadow: 0 12px 35px rgba(253, 121, 168, 0.6);
+  background: linear-gradient(135deg, #fd79a8, #fdcb6e);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 14px 32px rgba(253, 121, 168, 0.4);
 }
 
 .floating-story:active {
-  transform: scale(0.95);
+  transform: translateY(0) scale(0.96);
+}
+
+/* İleri Butonu - Hikaye butonunun yerinde (normal boyamada) */
+.floating-next {
+  position: fixed;
+  top: 270px; /* Hikaye butonuyla aynı pozisyon */
+  right: 160px; /* Diğer butonlarla aynı hizada */
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, #4CAF50, #45a049);
+  border: none;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  transition: all 0.3s ease;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid white;
+  color: white;
+}
+
+.floating-next:hover {
+  background: linear-gradient(135deg, #45a049, #4CAF50);
+  transform: translateY(-2px) scale(1.05);
+  box-shadow: 0 14px 32px rgba(76, 175, 80, 0.4);
+}
+
+.floating-next:active {
+  transform: translateY(0) scale(0.96);
+}
+
+/* Masal modunda hikaye butonu en alta */
+.fairy-tale-mode .floating-story {
+  top: 330px; /* İleri butonunun eski pozisyonu */
+}
+
+/* Masal modunda responsive */
+@media (max-width: 768px) {
+  .fairy-tale-mode .floating-story {
+    top: 290px; /* Responsive için */
+  }
 }
 
 /* Animasyonlar */
@@ -2193,8 +2239,16 @@ select:focus {
   .floating-story {
     width: 50px;
     height: 50px;
-    font-size: 1.5rem;
-    bottom: 15px;
-    right: 15px;
+    font-size: 1.3rem;
+    top: 230px; /* 20px daha yukarı çekildi */
+    right: 140px;
+  }
+  
+  .floating-next {
+    width: 50px;
+    height: 50px;
+    font-size: 1.3rem;
+    top: 230px; /* Hikaye butonuyla aynı pozisyon */
+    right: 140px;
   }
 }

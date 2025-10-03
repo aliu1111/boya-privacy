@@ -3,11 +3,11 @@ import ColorPalette from './ColorPalette';
 import { coloringTemplates } from './ColoringTemplates';
 import './TemplateCanvas.css';
 
-const TemplateCanvas = ({ template, onBack }) => {
+const TemplateCanvas = ({ templateId, selectedColor, onSave, onBack }) => {
   const canvasRef = useRef(null);
   const svgRef = useRef(null);
   const [isColoring, setIsColoring] = useState(false);
-  const [currentColor, setCurrentColor] = useState('#FF6B6B');
+  const [currentColor, setCurrentColor] = useState(selectedColor || '#FF6B6B');
   const [selectedRegion, setSelectedRegion] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -26,7 +26,14 @@ const TemplateCanvas = ({ template, onBack }) => {
     
     // Draw the SVG template
     drawTemplate();
-  }, [template]);
+  }, [templateId]);
+
+  // Update current color when selectedColor prop changes
+  useEffect(() => {
+    if (selectedColor) {
+      setCurrentColor(selectedColor);
+    }
+  }, [selectedColor]);
 
   const drawTemplate = () => {
     const canvas = canvasRef.current;
@@ -34,8 +41,8 @@ const TemplateCanvas = ({ template, onBack }) => {
     
     setIsLoading(true);
     
-    if (template && coloringTemplates[template.id]) {
-      const templateData = coloringTemplates[template.id];
+    if (templateId && coloringTemplates[templateId]) {
+      const templateData = coloringTemplates[templateId];
       
       try {
         // Create SVG element
@@ -234,17 +241,27 @@ const TemplateCanvas = ({ template, onBack }) => {
 
   const saveArtwork = () => {
     const canvas = canvasRef.current;
-    const link = document.createElement('a');
-    link.download = `${template.name}-boyama.png`;
-    link.href = canvas.toDataURL();
-    link.click();
+    const templateData = coloringTemplates[templateId];
+    const templateName = templateData ? templateData.name : 'template';
+    
+    if (onSave) {
+      // Use parent's save function if provided
+      const imageData = canvas.toDataURL();
+      onSave(imageData);
+    } else {
+      // Fallback to direct download
+      const link = document.createElement('a');
+      link.download = `${templateName}-boyama.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+    }
   };
 
   return (
     <div className="template-canvas-container">
       <div className="template-header">
         <button onClick={onBack} className="back-btn">←</button>
-        <h2>🎨 {template.name} Boyama</h2>
+        <h2>🎨 {coloringTemplates[templateId]?.name || 'Template'} Boyama</h2>
         <div className="template-actions">
           <button 
             onClick={clearCanvas} 

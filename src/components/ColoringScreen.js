@@ -17,7 +17,9 @@ const defaultImage = (() => {
   }
 })();
 
-const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, volume = 0.7, onSaveArtwork }) => {
+const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, volume = 0.7, onSaveArtwork, onNextTemplate }) => {
+  // Sadece normal resimler kullanılacak
+  const actualImageSrc = imageSrc || defaultImage;
   const canvasRef = useRef(null);
   const imageRef = useRef(null);
   const undoImageRef = useRef(null); // tek adım geri alma için snapshot
@@ -33,40 +35,40 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     
     const stories = {
       'deniz kizi': {
-        title: '🧜‍♀️ Deniz Kızı',
-        story: 'Derin denizlerin en güzel köşesinde yaşayan genç deniz kızı, her gün renkli mercanlar arasında yüzer ve balıklarla dans ederdi. Onun en büyük hayali, deniz yüzeyine çıkıp gökyüzündeki yıldızları görmekti...'
+        title: '🧜‍♀️ Deniz Kızı Ariel',
+        story: 'Derin mavi denizlerin en güzel köşesinde yaşayan genç deniz kızı, renkli mercanlar arasında yüzer ve balıklarla dans ederdi. İnci kolyesi parlar, saçları dalgalar gibi dalgalanırdı. En büyük hayali deniz yüzeyine çıkıp yıldızları görmekti. Sesi o kadar güzeldi ki, tüm deniz canlıları onu dinlemeye gelirdi...'
       },
       'ejderha': {
-        title: '🐉 Dostluk Ejderhası',
-        story: 'Yüksek dağların tepesinde yaşayan bu ejderha, görünüşünün aksine çok nazik kalpli bir yaratıktı. Köylülere yardım eder, kaybolanlara yol gösterir ve çocukları korurdu. Nefesi ateş değil, sıcacık sevgi doluydu...'
+        title: '🐉 Dostane Ejderha',
+        story: 'Yüksek dağların tepesinde yaşayan bu ejderha, görünüşünün aksine çok nazik kalpliydi. Ağzından ateş yerine gökkuşağı çıkarır, çocuklara sihirli hikayeler anlatırdı. Köylülere yardım eder, kaybolanlara yol gösterirdi. Bulutların arasında uçar, yıldızlarla oynardı...'
       },
       'kelebek kiz': {
-        title: '🦋 Kelebek Kız',
-        story: 'Büyülü ormanda yaşayan kelebek kız, çiçeklerle konuşabilen özel bir güce sahipti. Her sabah çiçekleri uyandırır, onlara güzel şarkılar söyler ve bahçeyi rengarenk kelebeklerle süslerdi...'
+        title: '🦋 Kelebek Peri',
+        story: 'Büyülü ormanda yaşayan kelebek peri, renkli kanatlarıyla çiçekten çiçeğe uçardı. Çiçeklerle konuşabilen özel bir güce sahipti. Dokunduğu her çiçek daha da güzelleşir, bahçeler cennet gibi olurdu. Kelebeklerle dans eder, arılarla şarkı söylerdi...'
       },
       'masal boyama1': {
-        title: '👸 Kar Prensesi',
-        story: 'Beyaz saçlı güzel prenses, karlı diyarlarda yaşar ve tüm hayvanlara dostluk ederdi. Onun dokunduğu her yer kar taneleriyle parlar, kalbi ise sevgi dolu sıcaklıkla çarpar...'
+        title: '🏰 Büyülü Şato',
+        story: 'Yüksek tepelerde yer alan bu büyülü şato, içinde sihirli yaratıkların yaşadığı efsanevi bir yerdi. Duvarları altından, pencereleri kristalden yapılmıştı. Her gece yıldızlar şatonun kubbelerinde dans eder, ay ışığı merdivenleri gümüş gibi parlardı...'
       },
       'melekkiz': {
         title: '👼 Melek Kız',
-        story: 'Bulutların üzerinde yaşayan küçük melek, her gece çocukların rüyalarını korur ve onlara güzel hayaller gönderirdi. Altın kanatları ile uçar, gittiği her yere mutluluk saçardı...'
+        story: 'Beyaz kanatları olan bu küçük melek, gökyüzünden dünyaya iyilik yaymaya gelirdi. Elindeki sihirli değnek ile üzgün çocukları güldürür, hasta hayvanları iyileştirirdi. Bulutların üstünde yaşar, yıldızlarla arkadaştı. Gittiği her yere sevgi ve mutluluk saçardı...'
       },
       'minik cadi': {
-        title: '🧙‍♀️ İyi Kalpli Cadı',
-        story: 'Bu minik cadı, büyülerini sadece iyilik için kullanırdı. Hasta hayvanları iyileştirir, üzgün çocukları güldürür ve büyülü değneği ile herkese yardım ederdi. Onun büyüleri hep sevgi doluydu...'
+        title: '🧙‍♀️ Sevimli Cadı',
+        story: 'Bu sevimli küçük cadı, kötülük değil sadece iyilik büyüleri yapardı. Süpürgesiyle uçar, şapkasından tavşanlar çıkarırdı. Büyülü kazanında çikolata ve şeker pişirir, tüm çocuklara dağıtırdı. Onun büyüleri hep sevgi ve neşe doluydu...'
       },
       'prens': {
         title: '🤴 Cesur Prens',
-        story: 'Altın taçlı genç prens, krallığında adaleti ve barışı korumak için her gün çalışırdı. Atıyla ülkesini gezer, halka yardım eder ve her zaman doğruyu savunurdu...'
+        story: 'Altın taçlı genç prens, krallığında adaleti ve barışı korumak için yaşardı. Beyaz atıyla ülkesini gezer, halka yardım ederdi. Kalbi altın kadar temiz, cesareti aslan kadar büyüktü. Her zaman doğruyu savunur, zayıfları korurdu...'
       },
       'prenses': {
         title: '👸 Gül Prensesi',
-        story: 'Güller kraliçesi olan bu prenses, sarayının bahçesinde en güzel çiçekleri yetiştirirdi. Onun elleri değdiği her gül daha da güzelleşir, kokusu tüm krallığa yayılırdı...'
+        story: 'Güller kraliçesi olan bu prenses, sarayının bahçesinde en güzel çiçekleri yetiştirirdi. Onun elleri değdiği her gül daha da güzelleşir, kokusu tüm krallığa yayılırdı. Kuşlarla konuşur, kelebeklerle dans ederdi. Kalbi çiçekler kadar güzel ve temizdi...'
       },
       'sovalye': {
         title: '⚔️ Şövalye',
-        story: 'Parlak zırhı ile tanınan bu şövalye, zayıfları korumak ve adaleti sağlamak için yaşardı. Atıyla dört nala koşar, her zaman iyiliğin yanında durur ve cesaretiyle herkese ilham verirdi...'
+        story: 'Parlak zırhı ile tanınan bu şövalye, zayıfları korumak ve adaleti sağlamak için yaşardı. Atıyla dört nala koşar, her zaman iyiliğin yanında dururdu. Kalkanında barış, kılıcında adalet vardı. Cesaretiyle herkese ilham verir, kötülükle savaşırdı...'
       }
     };
 
@@ -209,7 +211,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
     ctx.clearRect(0, 0, displayW, displayH);
 
     // Görsel adına göre küçük optimizasyonlar
-    const selectedImage = imageSrc || defaultImage;
+    const selectedImage = actualImageSrc || defaultImage;
     const isFlower = /cicek/i.test(selectedImage);
     const isCicek2 = /cicek2/i.test(selectedImage);
     const paddingRatio = isFlower ? 0.0 : 0.01; // daha büyük görüntü için boşluk azaltıldı
@@ -242,7 +244,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       setIsImageLoaded(true);
     };
 
-    const src = imageSrc || defaultImage;
+    const src = actualImageSrc || defaultImage;
     if (!src) {
       // Yüklenecek görsel yoksa boş bırak
       setIsImageLoaded(true);
@@ -576,7 +578,7 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
 
   return (
     <div 
-      className="coloring-screen"
+      className={`coloring-screen ${isFairyTale ? 'fairy-tale-mode' : ''}`}
       style={{
         background: 'linear-gradient(180deg, #f9fbff 0%, #eef3ff 100%)'
       }}
@@ -607,13 +609,23 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
         ↶
       </button>
       
-      {/* Masal Hikayesi Butonu - sadece masal modunda */}
+      {/* Masal Hikayesi Butonu - sadece masal modunda - en altta */}
       {isFairyTale && (
         <button className="floating-story" onClick={() => {
           playEnterSound();
           setShowStoryModal(true);
         }} title="Hikaye">
           📖
+        </button>
+      )}
+      
+      {/* İleri Butonu - Diğer butonların altında */}
+      {onNextTemplate && (
+        <button className="floating-next" onClick={() => {
+          playEnterSound();
+          onNextTemplate();
+        }} title="Sonraki Şablon">
+          ➡️
         </button>
       )}
       
@@ -629,12 +641,12 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
       <main className="coloring-main">
         {/* Frame Container */}
         <div className="frame-container">
-          <div className={`canvas-container ${(imageSrc || defaultImage).includes('cicek2') ? 'cicek2-centered' : ''}`}>
+          <div className={`canvas-container ${actualImageSrc.includes('cicek2') ? 'cicek2-centered' : ''}`}>
             <canvas
               ref={canvasRef}
               onClick={handleCanvasClick}
               onDoubleClick={(e) => { e.preventDefault(); e.stopPropagation(); }}
-              className={`coloring-canvas ${(imageSrc || defaultImage).includes('cicek2') ? 'cicek2-optimized' : ''}`}
+              className={`coloring-canvas ${actualImageSrc.includes('cicek2') ? 'cicek2-optimized' : ''}`}
               style={{ cursor: 'crosshair' }}
             />
             
