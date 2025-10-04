@@ -3,7 +3,6 @@ import BrushControls from './BrushControls';
 import './PaintingCanvas.css';
 import brushImage from '../assets/brush/brush.png.jpg';
 import { useLanguage } from '../i18n';
-import AdMobService from '../services/AdMobService';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -45,16 +44,9 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
   };
   const [pickerTop, setPickerTop] = useState(120);
 
-  // Interstitial ad - random zamanlama
-  useEffect(() => {
-    // 60-120 saniye arası random süre sonra reklam göster
-    const randomDelay = 60000 + Math.random() * 60000;
-    const adTimer = AdMobService.scheduleInterstitial(randomDelay);
-    
-    return () => {
-      if (adTimer) clearTimeout(adTimer);
-    };
-  }, []);
+  // ⛔ SERBEST BOYAMA SAYFASINDA REKLAM YOK!
+  // Bu sayfa reklamlardan tamamen izole edilmiştir.
+  // Reklam gösterimi diğer sayfalarda yapılır.
 
   // Renkler ve fırça resmini renklendirmek için hue rotation
   const colors = [
@@ -85,31 +77,102 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
     return map[color] || 0;
   };
 
-  // Canvas'ı beyaz arka plan ile başlat
-  // İlk yükleme - canvas'ı beyaz yap
+  // ✅ SERBEST BOYAMA: BU SAYFADA REKLAM YOK - AUTO-HEAL CANVAS
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     
-    // desynchronized: true ile tarayıcıya çizimi ayrı iş parçacığında yapma ipucu
-    const context = canvas.getContext('2d', { desynchronized: true });
+    // Canvas'ı her zaman çalışır durumda tut
+    const ensureCanvasWorks = () => {
+      // Responsive canvas boyutları
+      const containerWidth = canvas.parentElement?.clientWidth || window.innerWidth;
+      const containerHeight = canvas.parentElement?.clientHeight || window.innerHeight;
+      
+      // Canvas boyutlarını kontrol et ve gerekirse ayarla
+      const targetWidth = Math.min(1920, Math.max(800, containerWidth * 2));
+      const targetHeight = Math.min(1080, Math.max(600, containerHeight * 2));
+      
+      // Mevcut çizimleri sakla (varsa)
+      let imageData = null;
+      if (canvas.width > 0 && canvas.height > 0) {
+        try {
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          }
+        } catch (err) {
+          console.log('Canvas veri alınamadı (ilk init olabilir)');
+        }
+      }
+      
+      // Boyut değişmişse yeniden ayarla
+      if (canvas.width !== targetWidth || canvas.height !== targetHeight) {
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        console.log('📐 Canvas boyutları güncellendi:', targetWidth, 'x', targetHeight);
+      }
+      
+      // Context al
+      const context = canvas.getContext('2d', { 
+        alpha: true,
+        desynchronized: true,
+        willReadFrequently: false
+      });
+      
+      if (!context) {
+        console.error('❌ Canvas context alınamadı!');
+        return;
+      }
+      
+      // BEYAZ ARKA PLAN
+      context.fillStyle = '#FFFFFF';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Mevcut çizimleri geri yükle
+      if (imageData && imageData.width > 0) {
+        try {
+          context.putImageData(imageData, 0, 0);
+          console.log('🔄 Çizimler geri yüklendi');
+        } catch (err) {
+          console.log('Çizim geri yüklenemedi');
+        }
+      }
+      
+      // Çizim özellikleri
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      context.imageSmoothingEnabled = true;
+      context.imageSmoothingQuality = 'high';
+      context.globalCompositeOperation = 'source-over';
+      
+      console.log('✅ Canvas hazır (REKLAM YOK - AUTO-HEAL)');
+    };
     
-    // Canvas boyutları
-    canvas.width = 1920;
-    canvas.height = 1080;
+    // İlk başlatma
+    ensureCanvasWorks();
     
-    // BEYAZ ARKA PLAN - Kesinlikle beyaz
-    context.fillStyle = '#FFFFFF';
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    // Diğer sayfalardaki reklamlardan sonra geri gelince canvas'ı düzelt
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        console.log('👁️ Sayfa görünür oldu - canvas kontrol ediliyor...');
+        setTimeout(ensureCanvasWorks, 100);
+      }
+    };
     
-    // Çizim özellikleri
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
-    context.imageSmoothingEnabled = true;
-    context.imageSmoothingQuality = 'high';
+    const handleFocus = () => {
+      console.log('🎯 Pencere focus aldı - canvas kontrol ediliyor...');
+      setTimeout(ensureCanvasWorks, 100);
+    };
     
-    console.log('✅ Canvas initialized with white background', canvas.width, 'x', canvas.height);
-  }, []); // Sadece ilk mount'ta çalış
+    // Event listeners - DİĞER sayfalardaki reklamlar için
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+    
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+    };
+  }, []);
 
   const getCoordinates = (e) => {
     const canvas = canvasRef.current;
@@ -147,74 +210,103 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
   };
 
   const startDrawing = (e) => {
-    e.preventDefault();
-    setIsDrawing(true);
-    const { x, y } = getCoordinates(e);
-    
-    const context = canvasRef.current.getContext('2d');
-    context.beginPath();
-    context.moveTo(x, y);
-    
-    if (brushType === 'eraser') {
-      // Silgi modu: beyaz ile boyayarak sil
-      context.globalCompositeOperation = 'source-over';
-      context.fillStyle = '#ffffff';
-      context.strokeStyle = '#ffffff';
-    } else {
-      // Normal çizim modu
-      context.globalCompositeOperation = 'source-over';
-      context.fillStyle = currentColor;
-      context.strokeStyle = currentColor;
+    try {
+      e.preventDefault();
+      setIsDrawing(true);
+      const { x, y } = getCoordinates(e);
+      console.log('🎨 Drawing start:', x, y, 'Tool:', brushType);
+      
+      const canvas = canvasRef.current;
+      if (!canvas) {
+        console.error('❌ Canvas ref missing!');
+        return;
+      }
+      
+      const context = canvas.getContext('2d');
+      if (!context) {
+        console.error('❌ Context missing!');
+        return;
+      }
+      
+      context.beginPath();
+      context.moveTo(x, y);
+      
+      if (brushType === 'eraser') {
+        // Silgi modu: beyaz ile boyayarak sil
+        context.globalCompositeOperation = 'source-over';
+        context.fillStyle = '#ffffff';
+        context.strokeStyle = '#ffffff';
+      } else {
+        // Normal çizim modu
+        context.globalCompositeOperation = 'source-over';
+        context.fillStyle = currentColor;
+        context.strokeStyle = currentColor;
+      }
+      
+      const effectiveSize = brushType === 'eraser' ? Math.ceil(brushSize * ERASER_MULTIPLIER) : brushSize;
+      context.lineWidth = effectiveSize;
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
+      
+      // Başlangıç noktası - çizim yap
+      context.beginPath();
+      context.arc(x, y, effectiveSize / 2, 0, Math.PI * 2);
+      context.fill();
+      context.closePath();
+      
+      // Çizgi için yeni path
+      context.beginPath();
+      context.moveTo(x, y);
+      lastPointRef.current = { x, y };
+    } catch (err) {
+      console.error('❌ startDrawing error:', err);
     }
-    
-    const effectiveSize = brushType === 'eraser' ? Math.ceil(brushSize * ERASER_MULTIPLIER) : brushSize;
-    context.lineWidth = effectiveSize;
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
-    
-    // Başlangıç noktası
-    context.beginPath();
-    context.arc(x, y, effectiveSize / 2, 0, Math.PI * 2);
-    context.fill();
-    context.beginPath();
-    context.moveTo(x, y);
-    lastPointRef.current = { x, y };
   };
 
   const draw = (e) => {
     if (!isDrawing) return;
-    e.preventDefault();
-    const { x, y } = getCoordinates(e);
-    const context = canvasRef.current.getContext('2d');
+    
+    try {
+      e.preventDefault();
+      const { x, y } = getCoordinates(e);
+      
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      
+      const context = canvas.getContext('2d');
+      if (!context) return;
 
-    // Stil ayarları
-    if (brushType === 'eraser') {
-      context.globalCompositeOperation = 'source-over';
-      context.strokeStyle = '#ffffff';
-      context.lineWidth = Math.ceil(brushSize * ERASER_MULTIPLIER);
-    } else {
-      context.globalCompositeOperation = 'source-over';
-      context.strokeStyle = currentColor;
-      context.lineWidth = brushSize;
-    }
-    context.lineCap = 'round';
-    context.lineJoin = 'round';
+      // Stil ayarları
+      if (brushType === 'eraser') {
+        context.globalCompositeOperation = 'source-over';
+        context.strokeStyle = '#ffffff';
+        context.lineWidth = Math.ceil(brushSize * ERASER_MULTIPLIER);
+      } else {
+        context.globalCompositeOperation = 'source-over';
+        context.strokeStyle = currentColor;
+        context.lineWidth = brushSize;
+      }
+      context.lineCap = 'round';
+      context.lineJoin = 'round';
 
-    // Pürüzsüzleştirme: quadratic Bezier
-    const last = lastPointRef.current;
-    if (!last) {
+      // Pürüzsüzleştirme: quadratic Bezier
+      const last = lastPointRef.current;
+      if (!last) {
+        context.beginPath();
+        context.moveTo(x, y);
+        lastPointRef.current = { x, y };
+        return;
+      }
+      const midX = (last.x + x) / 2;
+      const midY = (last.y + y) / 2;
+      context.quadraticCurveTo(last.x, last.y, midX, midY);
+      context.stroke();
       context.beginPath();
-      context.moveTo(x, y);
+      context.moveTo(midX, midY);
       lastPointRef.current = { x, y };
-      return;
+    } catch (err) {
+      console.error('❌ draw error:', err);
     }
-    const midX = (last.x + x) / 2;
-    const midY = (last.y + y) / 2;
-    context.quadraticCurveTo(last.x, last.y, midX, midY);
-    context.stroke();
-    context.beginPath();
-    context.moveTo(midX, midY);
-    lastPointRef.current = { x, y };
   };
 
   const stopDrawing = (e) => {

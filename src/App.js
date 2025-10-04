@@ -90,13 +90,16 @@ function App() {
   }, []);
 
   // Banner yönetimi - ekran değişiminde
+  // ⛔ SERBEST BOYAMA (freemode) SAYFASINDA BANNER YOK!
   useEffect(() => {
     const manageBanner = async () => {
       try {
+        // Sadece ana sayfalarda banner göster
         if (currentScreen === 'home' || currentScreen === 'coloringselect' || 
             currentScreen === 'puzzleselect' || currentScreen === 'fairytaleselect') {
           await AdMobService.showBanner();
         } else {
+          // Diğer sayfalarda (freemode, coloring, template, gallery, vb.) banner GİZLE
           await AdMobService.hideBanner();
         }
       } catch (error) {
