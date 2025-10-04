@@ -2,7 +2,6 @@ import React, { useEffect, useState, useMemo, useCallback } from 'react';
 import './HomeScreen.css';
 import LoadingTransition from './LoadingTransition';
 import { useLanguage } from '../i18n';
-import AdMobService from '../services/AdMobService';
 // Ses efektleri
 import exitSound from '../assets/giris cıkıs ses/cıkıs.mp3';
 import enterSound from '../assets/giris cıkıs ses/giris.mp3';
@@ -98,14 +97,8 @@ const PuzzleGame = ({ onBack, imageSrc, onNextPuzzle, muted = false, volume = 0.
       setConfettiParticles([]);
     }, 2500);
     
-    // Reklam gösterimini tamamen asenkron yap - UI'dan bağımsız
-    // Konfeti bittikten SONRA ve kullanıcı next'e tıklarsa göster
-    setTimeout(() => {
-      // Sessizce reklam hazırla, gösterme
-      if (Math.random() < 0.25) { // %25 ihtimal
-        AdMobService.showInterstitialRandomly(1.0).catch(() => {});
-      }
-    }, 5000); // 5 saniye sonra
+    // ℹ️ Reklam gösterimi App.js'de handleNextPuzzle içinde kontrol ediliyor
+    // Her 2 puzzle'da bir reklam gösteriliyor (counter sistemi ile)
   }, [createConfettiParticles, playConfettiSound]);
 
   // Sonraki puzzle için loading animasyonu

@@ -11,11 +11,15 @@ class AdMobService {
     this.interstitialReady = false;
     this.preparingInterstitial = false;
     
-    // Test IDs - Production'da gerçek ID'lerle değiştirin
+    // ✅ GERÇEK REKLAM KODLARI
     this.adIds = {
-      banner: 'ca-app-pub-3940256099942544/6300978111', // Test Banner ID
-      interstitial: 'ca-app-pub-3940256099942544/1033173712' // Test Interstitial ID
+      banner: 'ca-app-pub-5109113020232719/9549020366', // Banner Reklam
+      interstitial: 'ca-app-pub-5109113020232719/6922857021' // Geçiş (Interstitial) Reklam
     };
+    this.appId = 'ca-app-pub-5109113020232719~2907590396'; // Uygulama Kimliği
+    
+    // 🔒 ORIENTATION LOCk: AndroidManifest.xml'de AdActivity sensorLandscape olarak ayarlandı
+    // DİKEY (PORTRAIT) REKLAMLAR ASLA ÇIKMAZ - SADECE YATAY (LANDSCAPE)
   }
 
   async initialize() {
@@ -34,8 +38,8 @@ class AdMobService {
     try {
       await AdMob.initialize({
         requestTrackingAuthorization: true,
-        testingDevices: ['YOUR_DEVICE_ID'], // Test cihaz ID'si ekleyin
-        initializeForTesting: true
+        testingDevices: [],
+        initializeForTesting: false // ✅ GERÇEK REKLAMLAR
       });
       
       this.initialized = true;
@@ -69,7 +73,7 @@ class AdMobService {
         adSize: BannerAdSize.BANNER, // Standart 320x50 banner (en küçük)
         position: BannerAdPosition.TOP_CENTER,
         margin: 0, // Margin sıfır
-        isTesting: true
+        isTesting: false // ✅ GERÇEK REKLAMLAR
       });
       
       this.bannerVisible = true;
@@ -147,7 +151,7 @@ class AdMobService {
       // Timeout ile güvenli hazırlık - max 10 saniye
       const preparePromise = AdMob.prepareInterstitial({
         adId: this.adIds.interstitial,
-        isTesting: true
+        isTesting: false // ✅ GERÇEK REKLAMLAR
       });
       const timeoutPromise = new Promise((_, reject) => 
         setTimeout(() => reject(new Error('Prepare timeout')), 10000)

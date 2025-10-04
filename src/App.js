@@ -28,6 +28,7 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState('');
   const [savedArtworks, setSavedArtworks] = useState([]);
+  const [puzzleCounter, setPuzzleCounter] = useState(0); // Her 2 puzzle'da bir reklam için
   
   // Oyun müziği için ref
   const gameMusicRef = useRef(null);
@@ -171,6 +172,7 @@ function App() {
   };
 
   const handleStartPuzzle = () => {
+    // Puzzle seçim ekranına gir (reklam yok)
     setCurrentScreen('puzzle-select');
   };
 
@@ -206,6 +208,21 @@ function App() {
   const handleNextPuzzle = () => {
     const newPuzzleImage = getRandomPuzzleImage();
     if (newPuzzleImage) {
+      // Counter'ı artır
+      const newCount = puzzleCounter + 1;
+      setPuzzleCounter(newCount);
+      
+      // Her 2 puzzle'da bir reklam göster
+      if (newCount % 2 === 0) {
+        console.log(`🎯 Puzzle ${newCount}: Reklam gösteriliyor`);
+        setTimeout(() => {
+          AdMobService.showInterstitialRandomly(1.0)
+            .catch(error => console.log('Puzzle ad error (ignored):', error));
+        }, 500);
+      } else {
+        console.log(`⏭️ Puzzle ${newCount}: Reklam atlandı (sonraki puzzle'da gösterilecek)`);
+      }
+      
       setSelectedPuzzleImage(newPuzzleImage);
       navigateWithLoading('puzzle-game', t('loadingNewPuzzle'));
     }
@@ -219,6 +236,11 @@ function App() {
     setCustomColoringImages(null);
     setSelectedPuzzleImage(null);
     navigateWithLoading('home', t('loading'), 1200);
+  };
+
+  const handleBackFromPuzzle = () => {
+    // Puzzle oyunundan çık (reklam yok)
+    handleBackToHome();
   };
 
   // Splash screen tamamlandığında kısa loading ile home'a geç
@@ -308,7 +330,7 @@ function App() {
       case 'puzzle-game':
         return (
           <PuzzleGame 
-            onBack={handleBackToHome} 
+            onBack={handleBackFromPuzzle} 
             imageSrc={selectedPuzzleImage}
             onNextPuzzle={handleNextPuzzle}
             muted={isMuted}
