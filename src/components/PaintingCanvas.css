@@ -21,14 +21,13 @@
   height: min(85vh, 900px);
   max-width: 95vw;
   max-height: 90vh;
-  transform: translate(110px, 20px); /* Biraz daha sağa alındı */
 }
 
 .painting-canvas {
   width: 100%;
   height: 100%;
   display: block;
-  background: white;
+  background: #ffffff !important;
 }
 
 /* Top right action buttons */

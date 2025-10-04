@@ -85,25 +85,31 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
     return map[color] || 0;
   };
 
+  // Canvas'ı beyaz arka plan ile başlat
+  // İlk yükleme - canvas'ı beyaz yap
   useEffect(() => {
     const canvas = canvasRef.current;
+    if (!canvas) return;
+    
     // desynchronized: true ile tarayıcıya çizimi ayrı iş parçacığında yapma ipucu
     const context = canvas.getContext('2d', { desynchronized: true });
     
-    // Daha büyük canvas boyutu - daha geniş ve keskin tuval
+    // Canvas boyutları
     canvas.width = 1920;
     canvas.height = 1080;
     
-    // Beyaz arka plan
-    context.fillStyle = 'white';
+    // BEYAZ ARKA PLAN - Kesinlikle beyaz
+    context.fillStyle = '#FFFFFF';
     context.fillRect(0, 0, canvas.width, canvas.height);
     
-    // Gelişmiş çizim özellikleri
+    // Çizim özellikleri
     context.lineCap = 'round';
     context.lineJoin = 'round';
     context.imageSmoothingEnabled = true;
     context.imageSmoothingQuality = 'high';
-  }, []);
+    
+    console.log('✅ Canvas initialized with white background', canvas.width, 'x', canvas.height);
+  }, []); // Sadece ilk mount'ta çalış
 
   const getCoordinates = (e) => {
     const canvas = canvasRef.current;
@@ -262,8 +268,9 @@ const PaintingCanvas = ({ onBack, onSaveArtwork, muted = false, volume = 0.7 }) 
   const clearCanvas = () => {
     const canvas = canvasRef.current;
     const context = canvas.getContext('2d');
-    context.fillStyle = 'white';
+    context.fillStyle = '#FFFFFF';
     context.fillRect(0, 0, canvas.width, canvas.height);
+    console.log('✅ Canvas cleared to white');
   };
 
   const saveArtwork = () => {
