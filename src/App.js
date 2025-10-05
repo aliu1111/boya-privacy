@@ -144,6 +144,12 @@ function App() {
     setSelectedColoringImage(randomFairyTaleImage);
     setIsFairyTaleMode(true);
     navigateWithLoading('coloring', t('preparingFairyTale'));
+    
+    // 2 saniye sonra geçiş reklamı göster
+    setTimeout(() => {
+      AdMobService.showInterstitialRandomly(1.0)
+        .catch(error => console.log('Fairy tale ad error (ignored):', error));
+    }, 2000);
   };
 
   const handleNextTemplate = () => {

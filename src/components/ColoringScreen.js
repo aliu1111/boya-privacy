@@ -701,7 +701,14 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
 
       {/* Hikaye Modal */}
       {showStoryModal && isFairyTale && (
-        <div className="story-modal-overlay" onClick={() => setShowStoryModal(false)}>
+        <div className="story-modal-overlay" onClick={() => {
+          setShowStoryModal(false);
+          // Modal kapatıldığında reklam göster (100% ihtimalle)
+          setTimeout(() => {
+            AdMobService.showInterstitialRandomly(1.0)
+              .catch(error => console.log('Story close ad error (ignored):', error));
+          }, 500);
+        }}>
           <div className="story-modal" onClick={(e) => e.stopPropagation()}>
             <div className="story-header">
               <h2 className="story-title">{getStoryFromImage(imageSrc)?.title || '✨ Büyülü Hikaye'}</h2>
@@ -710,6 +717,11 @@ const ColoringScreen = ({ onBack, imageSrc, isFairyTale = false, muted = false, 
                 onClick={() => {
                   playExitSound();
                   setShowStoryModal(false);
+                  // Modal kapatıldığında reklam göster (100% ihtimalle)
+                  setTimeout(() => {
+                    AdMobService.showInterstitialRandomly(1.0)
+                      .catch(error => console.log('Story close ad error (ignored):', error));
+                  }, 500);
                 }}
               >
                 ✕

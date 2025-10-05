@@ -39,7 +39,7 @@ class AdMobService {
       await AdMob.initialize({
         requestTrackingAuthorization: true,
         testingDevices: [],
-        initializeForTesting: false // ✅ GERÇEK REKLAMLAR
+        initializeForTesting: false // ✅ GERÇEK REKLAMLAR - TÜM REKLAMLAR
       });
       
       this.initialized = true;
@@ -77,9 +77,10 @@ class AdMobService {
       });
       
       this.bannerVisible = true;
-      console.log('Banner ad shown');
+      console.log('✅ Banner ad shown (Real ads only)');
     } catch (error) {
-      console.error('Banner ad error:', error);
+      // Reklam yüklenemezse sessizce geç (test reklamı gösterme)
+      console.log('⚠️ Banner ad not available yet, skipping (no test ads)');
     }
   }
 
@@ -214,13 +215,14 @@ class AdMobService {
       
       this.lastInterstitialTime = Date.now();
       this.interstitialReady = false;
-      console.log('✅ Interstitial ad shown successfully');
+      console.log('✅ Interstitial ad shown successfully (Real ads only)');
       
       // Bir sonraki reklam için hazırla (3 saniye sonra)
       setTimeout(() => this.prepareInterstitial(), 3000);
       return true;
     } catch (error) {
-      console.error('❌ Show interstitial error:', error);
+      // Reklam yüklenemezse sessizce geç (test reklamı gösterme)
+      console.log('⚠️ Interstitial ad not available yet, skipping (no test ads)');
       this.interstitialReady = false;
       // Hata durumunda tekrar hazırla
       setTimeout(() => this.prepareInterstitial(), 5000);

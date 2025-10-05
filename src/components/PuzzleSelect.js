@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import './HomeScreen.css';
 import { useLanguage } from '../i18n';
 // Ses efektleri
@@ -7,7 +7,15 @@ import enterSound from '../assets/giris cıkıs ses/giris.mp3';
 
 const importAll = (r) => r.keys().map((k) => ({ key: k, src: r(k) }));
 
+// ⚡ Component dışında cache'lendi - sadece bir kez yüklenir
+let cachedPuzzleImages = null;
+
 const loadPuzzleImages = () => {
+  // Cache varsa onu kullan, performans için
+  if (cachedPuzzleImages) {
+    return cachedPuzzleImages;
+  }
+  
   try {
     const ctx = require.context('../assets/puzzle', false, /\.(png|jpe?g|webp)$/i);
     const list = importAll(ctx)
@@ -22,6 +30,9 @@ const loadPuzzleImages = () => {
       const [item] = list.splice(idx, 1);
       list.unshift(item);
     }
+    
+    // Cache'e kaydet
+    cachedPuzzleImages = list;
     return list;
   } catch (e) {
     return [];
@@ -30,7 +41,10 @@ const loadPuzzleImages = () => {
 
 const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
   const { t } = useLanguage();
-  const images = loadPuzzleImages();
+  
+  // ⚡ useMemo ile optimize edildi - sadece ilk render'da yüklenir
+  const images = useMemo(() => loadPuzzleImages(), []);
+  
   const [hoveredIndex, setHoveredIndex] = useState(null);
 
   // Çıkış sesi çalma fonksiyonu
@@ -55,22 +69,31 @@ const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
     onBack();
   };
 
-  // Puzzle zorluk seviyesini hesapla
-  const getDifficultyLevel = (imageName) => {
-    const num = imageName.match(/\d+/);
-    if (!num) return t('easy');
-    const index = parseInt(num[0]);
-    if (index <= 3) return t('easy');
-    if (index <= 6) return t('medium');
-    return t('hard');
-  };
-
-  const getDifficultyColor = (level) => {
-    if (level === t('easy')) return '#4CAF50';
-    if (level === t('medium')) return '#FF9800';
-    if (level === t('hard')) return '#F44336';
-    return '#9C27B0';
-  };
+  // ⚡ Zorluk seviyesi hesaplama - useMemo ile optimize edildi
+  const puzzleData = useMemo(() => {
+    return images.map((img, i) => {
+      const num = img.name.match(/\d+/);
+      const index = num ? parseInt(num[0]) : i + 1;
+      let difficulty, color;
+      
+      if (index <= 3) {
+        difficulty = t('easy');
+        color = '#4CAF50';
+      } else if (index <= 6) {
+        difficulty = t('medium');
+        color = '#FF9800';
+      } else {
+        difficulty = t('hard');
+        color = '#F44336';
+      }
+      
+      return {
+        ...img,
+        difficulty,
+        color
+      };
+    });
+  }, [images, t]);
 
   return (
     <div className="puzzle-select-container">
@@ -85,19 +108,18 @@ const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
       </div>
       
       <div className="puzzle-grid" role="list">
-        {images.map((img, i) => {
-          const difficulty = getDifficultyLevel(img.name);
+        {puzzleData.map((puzzle, i) => {
           const isHovered = hoveredIndex === i;
           
           return (
             <div 
-              key={img.name + i} 
+              key={puzzle.name + i} 
               className={`puzzle-card ${isHovered ? 'hovered' : ''}`}
               onMouseEnter={() => setHoveredIndex(i)}
               onMouseLeave={() => setHoveredIndex(null)}
               onClick={() => {
                 playEnterSound();
-                onSelect && onSelect(img.src);
+                onSelect && onSelect(puzzle.src);
               }}
               role="listitem"
             >
@@ -105,9 +127,10 @@ const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
                 <div className="puzzle-image-container">
                   <img 
                     className="puzzle-image" 
-                    src={img.src} 
-                    alt={img.name} 
-                    loading="lazy" 
+                    src={puzzle.src} 
+                    alt={puzzle.name} 
+                    loading="lazy"
+                    decoding="async"
                   />
                   <div className="puzzle-overlay">
                     <div className="puzzle-play-icon">▶</div>
@@ -118,9 +141,9 @@ const PuzzleSelect = ({ onBack, onSelect, muted = false, volume = 0.7 }) => {
                   <div className="puzzle-number">#{i + 1}</div>
                   <div 
                     className="puzzle-difficulty"
-                    style={{ color: getDifficultyColor(difficulty) }}
+                    style={{ color: puzzle.color }}
                   >
-                    {difficulty}
+                    {puzzle.difficulty}
                   </div>
                 </div>
                 
